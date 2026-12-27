@@ -52,13 +52,31 @@ if(KIND==='eco')plants();if(KIND==='social')people();
 const first=[...N].sort((a,b)=>b.links.length-a.links.length)[0],order=[first],seen=new Set(order);for(let i=0;order.length<N.length;i++){const n=order[i];if(!n){const m=N.find(x=>!seen.has(x));seen.add(m);order.push(m);continue}n.links.map(e=>other(e,n)).sort(()=>rnd()-.5).forEach(m=>{if(!seen.has(m)){seen.add(m);order.push(m)}})}
 order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
 busy=N.filter(n=>outs(n).length>2);
-// Keep the structure of the first network: the same positions, paths, growth order and movement.
-const A=NETWORKS[0].net;if(A&&A.N.length===N.length){const at=new Map(A.E.map(e=>[[e.a.i,e.b.i].sort()+'',e]));N.forEach((n,i)=>{const m=A.N[i];n.p=m.p;n.sp=m.sp;n.ph=m.ph;n.spin=m.spin;n.t0=m.t0});
- E.forEach(e=>{const m=at.get([e.a.i,e.b.i].sort()+'');if(m){const back=m.a.i!==e.a.i;e.off=back?[...m.off].reverse():m.off;e.o=m.o;e.v=m.v;e.ph=m.ph;e.L=m.L}})}
+// Keep the structure of the first network: terms in the same place in the list take the same position, movement, growth order and paths.
+const A=NETWORKS[0].net;if(A)share(A);
 w.net={G,N,by,E,FAR,busy,glow}}
 
+function share(A){
+ const C=Math.min(A.N.length,N.length),old=N.slice(0,C),extra=N.slice(C),far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ old.forEach((n,i)=>{const m=A.N[i];n.p=[...m.p];n.sp=m.sp;n.ph=m.ph;n.spin=m.spin;n.t0=m.t0});
+ // Extra terms go one by one to the open place that is close to their connections and to their group, then all ease apart a little.
+ if(extra.length){const spots=Array.from({length:900},()=>rv().map(v=>v*1.06*Math.cbrt(rnd()))),done=new Set(old),left=new Set(extra);
+  while(left.size){const n=[...left].sort((a,b)=>b.links.filter(e=>done.has(other(e,b))).length-a.links.filter(e=>done.has(other(e,a))).length)[0],pals=n.links.map(e=>other(e,n)).filter(m=>done.has(m)),kin=extra.filter(m=>m.g===n.g&&done.has(m));let best=1e9;
+   for(const p of spots){let gap=9;for(const m of done)gap=Math.min(gap,far(p,m.p));const v=(pals.reduce((t,m)=>t+far(p,m.p),0)/(pals.length||1))+(kin.length?1.6*kin.reduce((t,m)=>t+far(p,m.p),0)/kin.length:0)+(gap<.27?(.27-gap)*22:0);if(v<best){best=v;n.p=p}}
+   done.add(n);left.delete(n);n.t0=Math.min(FULL-4,Math.max(7,Math.min(FULL,...pals.map(m=>m.t0))+2.5)+rnd()*5)}
+  for(let k=0;k<120;k++)for(const n of extra)for(const m of N){if(m===n)continue;const r=far(n.p,m.p)||.01;if(r<.33)n.p=n.p.map((v,q)=>v+(v-m.p[q])/r*(.33-r)*.12)}
+  extra.forEach(n=>{const r=Math.hypot(...n.p);if(r>1.08)n.p=n.p.map(v=>v*1.08/r)})}
+ // With fewer terms, those that remain spread out from the same places to fill the whole page.
+ if(N.length<A.N.length){for(let k=0;k<300;k++){const c=[0,1,2].map(q=>mean(N)[q]/N.length);N.forEach(n=>n.p=n.p.map((v,q)=>v-c[q]));const F=N.map(n=>n.p.map(v=>-v*.55));
+   for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){const d=add(N[i].p,N[j].p,-1),f=.05/(far(N[i].p,N[j].p)**2+.004);d.forEach((v,q)=>{F[i][q]+=v*f;F[j][q]-=v*f})}
+   N.forEach((n,i)=>n.p=n.p.map((v,q)=>v+Math.max(-1,Math.min(1,F[i][q]))*.02))}
+  [...N].sort((a,b)=>Math.hypot(...a.p)-Math.hypot(...b.p)).forEach((n,k)=>{const r=Math.hypot(...n.p)||1,want=.3+.7*Math.cbrt((k+1)/N.length);n.p=n.p.map(v=>v/r*want)});
+  const t=Math.min(...N.map(n=>n.t0));N.forEach(n=>n.t0-=t)}
+ // Paths between the same two places keep the same curve, scaled when the places have moved.
+ const at=new Map(A.E.map(e=>[[e.a.i,e.b.i].sort()+'',e]));E.forEach(e=>{const L=far(e.a.p,e.b.p),m=at.get([e.a.i,e.b.i].sort()+''),k=L/(m||e).L,off=(m||e).off.map(o=>o.map(v=>v*k));e.off=m&&m.a.i!==e.a.i?off.reverse():off;if(m){e.o=m.o;e.v=m.v;e.ph=m.ph}e.L=L})}
+
 // Plants: leaves along the outer branches. Each group has its own kind of leaf.
-const LEAF={loss:[1,.46,.8],climate:[.8,.74,.9],damage:[1.55,.17,1],pollution:[.9,.42,.6],responses:[.72,.6,1.1]};
+const LEAF={loss:[1,.46,.8],climate:[.8,.74,.9],damage:[1.55,.17,1]};
 const SEA=new Set(['fish','whale','jellyfish','turtle','crab','coral','kelp']); // These sit among seaweed
 function plants(){N.forEach(n=>{const sea=SEA.has(n.org),[len,wid,dense]=sea?[1.75,.15,1]:LEAF[n.g];n.leaves=[];n.dir=rnd()<.5?-1:1;n.seg.forEach((g,k)=>{if(k<(n.org?2:4)||(n.org&&k>6))return;g.l.forEach(([a,b])=>{if(rnd()>(n.org?.85:dense*(k<6?.55:.95)))return;n.leaves.push({at:b,from:a,l:(.015+rnd()*.009)*len,w:wid,t:(rnd()-.5)*1.7,s:rnd()*3|0})})})});
  // Side roots and fungal threads along each connection
@@ -179,7 +197,7 @@ function figure(p,x,y,h,al,g,hot){
  const small=h*(cv.width/W)<62,step=Math.round(Math.sin(T*(CAST[p.i].p===2?3:1.7)+p.ph)*STEPS),c=picture(p.i,g,step,small?1:0),k=h/(small?84:210),w=c.width*k,H=c.height*k,top=y+h*.5-h*1.03;
  cx.globalAlpha=al;if(p.flip<0){cx.save();cx.translate(x,0);cx.scale(-1,1);cx.drawImage(c,-w/2,top,w,H);cx.restore()}else cx.drawImage(c,x-w/2,top,w,H);
  if(hot>.03){const q=h*.55;cx.globalAlpha=al*Math.min(.7,hot*.7);cx.globalCompositeOperation='soft-light';cx.drawImage(c,x-w/2,top,w,H);cx.globalCompositeOperation='source-over'}}
-function drawPeople(n,s,al,gs,gd){const c=G[n.g];al=Math.max(al,.55*n.f);const H=n.r*U*s*gs*7.3,all=n.crowd.map(p=>({p,q:near(n,p.o.map(v=>v*gd))}));
+function drawPeople(n,s,al,gs,gd){const c=G[n.g];al=Math.max(al,.55*n.f);const H=n.r*U*s*gs*(N.length>60?6.6:7.3),all=n.crowd.map(p=>({p,q:near(n,p.o.map(v=>v*gd))}));
  cx.strokeStyle=c.color;cx.globalAlpha=al*.5*gd;cx.lineWidth=1*s*U;cx.beginPath();all.forEach(({q})=>{cx.moveTo(n.q.x,n.q.y+H*.2);cx.lineTo(q.x,q.y+H*.18)});cx.stroke();
  [...all.map(o=>({...o,h:H*o.p.size*gd,z:o.q.z})),{p:n.me,q:n.q,h:H,z:0}].sort((a,b)=>a.z-b.z).forEach(o=>{if(o.h>2)figure(o.p,o.q.x,o.q.y+(H-o.h)*.36,o.h,al*(o.p===n.me?1:.92),n.g,o.p===n.me?n.a:n.a*.5)})}
 
@@ -293,7 +311,7 @@ $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
 // ---- Rotating between the networks. It waits while someone explores, drags or has paused.
 const HOLD=45;let held=0,changing=false;
 function show(i){if(!NETWORKS[0].net)build(NETWORKS[0]);cur=i;const w=NETWORKS[i];w.net?({G,N,by,E,FAR,busy,glow}=w.net):build(w);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
- $('groups').replaceChildren();GROUPS.forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
+ $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);GROUPS.forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
  $('go').replaceChildren();opts($('go'),'Choose a term');cv.setAttribute('aria-label','Moving network. '+w.about+'. Use the arrow keys to turn it, or choose a term from the menu.');
  [...$('nets').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('panel').hidden=true;sel=route=grp=lit=null;marks()}
 function change(i){if(changing||i===cur){held=0;return}clear();if(still||paused){show(i);if(paused)age=1e3;blocked();kick();return}changing=true;cv.style.opacity=0;setTimeout(()=>{show(i);cv.style.opacity=1;changing=false;blocked();kick()},900)}
