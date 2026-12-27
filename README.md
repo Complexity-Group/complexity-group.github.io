@@ -7,7 +7,7 @@ An opening page for Complexity Group. Three living networks take turns behind th
 | Network | What it shows | Drawn as |
 |---|---|---|
 | Complexity Thinking | 52 complexity science terms, 108 connections | Neurons joined by axons |
-| Social Challenges | 85 terms on food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability and climate mitigation, 201 connections | People joined by social ties |
+| Social Challenges & Responses | 85 terms on food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability and climate mitigation, 201 connections | People joined by social ties |
 | Environmental Challenges | 33 terms on biodiversity loss, climate change and ecosystem degradation, 71 connections | Animals, plants, fungi and other organisms joined by roots and fungal threads |
 
 The three share one structure where possible. The first 52 social terms have the same positions, colors and growth order as the 52 complexity terms, and the other 33 are placed among them. The environmental terms start from the positions of the first 33 complexity terms and spread out to fill the page. The matching positions are for design. They do not mean that the terms are equivalent.
