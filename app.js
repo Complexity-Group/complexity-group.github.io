@@ -306,12 +306,13 @@ cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0]
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('panel').hidden||grp)){clear();kick()}});
 
 // ---- Controls
-function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(o)}GROUPS.forEach(([id,name])=>{const g=document.createElement('optgroup');g.label=name;N.filter(n=>n.g===id).sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>{const o=el('option',n.name);o.value=n.id;g.append(o)});s.append(g)})}
+const sorted=()=>[...GROUPS].sort((a,b)=>a[1].localeCompare(b[1])); // Topics in alphabetical order
+function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(o)}sorted().forEach(([id,name])=>{const g=document.createElement('optgroup');g.label=name;N.filter(n=>n.g===id).sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>{const o=el('option',n.name);o.value=n.id;g.append(o)});s.append(g)})}
 $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
 // ---- Rotating between the networks. It waits while someone explores, drags or has paused.
 const HOLD=45;let held=0,changing=false;
 function show(i){if(!NETWORKS[0].net)build(NETWORKS[0]);cur=i;const w=NETWORKS[i];w.net?({G,N,by,E,FAR,busy,glow}=w.net):build(w);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
- $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);GROUPS.forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
+ $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);sorted().forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
  $('go').replaceChildren();opts($('go'),'Choose a term');cv.setAttribute('aria-label','Moving network. '+w.about+'. Use the arrow keys to turn it, or choose a term from the menu.');
  [...$('nets').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('panel').hidden=true;sel=route=grp=lit=null;marks()}
 function change(i){if(changing||i===cur){held=0;return}clear();if(still||paused){show(i);if(paused)age=1e3;blocked();kick();return}changing=true;cv.style.opacity=0;setTimeout(()=>{show(i);cv.style.opacity=1;changing=false;blocked();kick()},900)}
