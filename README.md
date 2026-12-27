@@ -7,7 +7,7 @@ An opening page for Complexity Group. Three living networks take turns behind th
 | Network | What it shows | Drawn as |
 |---|---|---|
 | Complexity Thinking | 52 complexity science terms, 108 connections | Neurons joined by axons |
-| Environmental Challenges | 52 terms on climate change, biodiversity loss, ecosystem degradation, pollution and responses to them, 108 connections | Plants joined by roots and fungal threads |
+| Environmental Challenges | 52 terms on climate change, biodiversity loss, ecosystem degradation, pollution and responses to them, 108 connections | Animals, plants, fungi and other organisms joined by roots and fungal threads |
 | Social Challenges | 52 terms on overconsumption, poverty, forced migration, food insecurity and inequality, 104 connections | People joined by social ties |
 
 The three share one structure. The term in each place has the same position, color and growth order in every network, and most connections join the same places. The matching positions are for design. They do not mean that the terms are equivalent.
@@ -31,6 +31,7 @@ The drawings are metaphors, and the moving signals are not measurements. The con
 | `index.html` | The page and its headline |
 | `terms-complexity.js`, `terms-environment.js`, `terms-society.js` | The terms, definitions, groups, colors and connections of each network |
 | `app.js` | Draws the networks and rotates between them. It uses no outside libraries |
+| `organisms.js` | Draws the 21 kinds of animals, plants, fungi and other organisms |
 | `styles.css` | Type, colors and layout |
 
 ## How to cite

@@ -12,7 +12,7 @@ let G,N,by,E,FAR,busy,KIND,GROUPS,glow={},cur=0;
 function build(w){
 seed=7;GROUPS=w.groups;KIND=w.id;
 G=Object.fromEntries(GROUPS.map(([id,name,color,about])=>[id,{id,name,color,about,pale:tint(color,.62),mid:tint(color,.25),dark:shade(color,.5),deep:shade(color,.74)}]));
-N=w.terms.map(([id,name,g,def],i)=>({i,id,name,g,def,links:[],a:0}));by=Object.fromEntries(N.map(n=>[n.id,n]));
+N=w.terms.map(([id,name,g,def,org],i)=>({i,id,name,g,def,org,links:[],a:0}));by=Object.fromEntries(N.map(n=>[n.id,n]));
 E=w.links.map(([a,verb,b])=>({a:by[a],b:by[b],verb,on:0}));E.forEach(e=>{e.a.links.push(e);e.b.links.push(e)});
 glow={};GROUPS.forEach(([id,,c])=>{const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c+'aa');g.addColorStop(.3,c+'48');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,128,128);glow[id]=s});
 
@@ -59,7 +59,8 @@ w.net={G,N,by,E,FAR,busy,glow}}
 
 // Plants: leaves along the outer branches. Each group has its own kind of leaf.
 const LEAF={loss:[1,.46,.8],climate:[.8,.74,.9],damage:[1.55,.17,1],pollution:[.9,.42,.6],responses:[.72,.6,1.1]};
-function plants(){N.forEach(n=>{const[len,wid,dense]=LEAF[n.g];n.leaves=[];n.seg.forEach((g,k)=>{if(k<4)return;g.l.forEach(([a,b])=>{if(rnd()>dense*(k<6?.55:.95))return;n.leaves.push({at:b,from:a,l:(.015+rnd()*.009)*len,w:wid,t:(rnd()-.5)*1.7,s:rnd()*3|0})})})});
+const SEA=new Set(['fish','whale','jellyfish','turtle','crab','coral','kelp']); // These sit among seaweed
+function plants(){N.forEach(n=>{const sea=SEA.has(n.org),[len,wid,dense]=sea?[1.75,.15,1]:LEAF[n.g];n.leaves=[];n.dir=rnd()<.5?-1:1;n.seg.forEach((g,k)=>{if(k<(n.org?2:4)||(n.org&&k>6))return;g.l.forEach(([a,b])=>{if(rnd()>(n.org?.85:dense*(k<6?.55:.95)))return;n.leaves.push({at:b,from:a,l:(.015+rnd()*.009)*len,w:wid,t:(rnd()-.5)*1.7,s:rnd()*3|0})})})});
  // Side roots and fungal threads along each connection
  E.forEach(e=>{e.hair=Array.from({length:Math.round(8+e.L*22)},()=>({k:1+rnd()*(K-3),v:rv().map(x=>x*(.016+rnd()*.03)),w:rv().map(x=>x*.012)}))})}
 
@@ -106,12 +107,18 @@ function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==
   f.n.seg.forEach((g,q)=>{if(q>7)return;fx.lineWidth=Math.max(.35,g.w*11*U*f.k/k);fx.beginPath();g.l.forEach(([i,j])=>{const p=f.n.pts[i],o=f.n.pts[j];fx.moveTo(x0+(p[0]*ca+p[2]*sa)*R,y0-p[1]*R);fx.lineTo(x0+(o[0]*ca+o[2]*sa)*R,y0-o[1]*R)});fx.stroke()});if(KIND==='eco'){fx.beginPath();f.n.leaves.forEach((l,i)=>{if(i%2)return;const p=f.n.pts[l.at],x=x0+(p[0]*ca+p[2]*sa)*R,y=y0-p[1]*R,q=l.l*R*.5;fx.moveTo(x+q,y);fx.arc(x,y,q,0,TAU)});fx.fill()}else{fx.beginPath();fx.arc(x0,y0,11*U*f.k/k,0,TAU);fx.fill()}}
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalAlpha=1;cx.drawImage(fog,0,0,w*k,h*k)}
 
+// Animals, fungi and other organisms, each on a small sprig in the color of its group
+const SIZE={bee:.84,butterfly:.95,dragonfly:.95,songbird:1,heron:1.2,owl:1.02,fish:.95,whale:1.35,jellyfish:1.05,turtle:1.1,crab:.95,coral:1.1,kelp:1.12,frog:.88,wolf:1.2,bear:1.3,snail:.84,mushroom:1,cactus:1.08,conifer:1.25,flower:1.08},FLOAT={bee:3,butterfly:2.4,dragonfly:3,songbird:1.4,fish:1,whale:.7,jellyfish:.9,turtle:.9};
+function organism(name,step,small){const k='o'+name+step+small;let c=pics.get(k);if(!c){const h=small?90:230;c=document.createElement('canvas');c.width=c.height=h;const g=c.getContext('2d');g.scale(h/132,h/132);g.translate(6,6);ORGANISMS[name](g,step/STEPS);pics.set(k,c)}return c}
+function drawOrganism(n,r,s,al,gs){const size=r*8.3*SIZE[n.org],f=FLOAT[n.org]||0,fast={bee:14,butterfly:7,dragonfly:12,songbird:6}[n.org]||2.6,step=Math.round(Math.sin(T*fast+n.ph[4])*STEPS),c=organism(n.org,step,size*(cv.width/W)<70?1:0),x=n.q.x,y=n.q.y-size*.12+f*s*U*2*Math.sin(T*2.2+n.ph[5]);
+ cx.globalAlpha=Math.max(al,.72*n.f);cx.save();cx.translate(x,y);cx.scale(n.dir,1);cx.drawImage(c,-size/2,-size/2,size,size);if(n.a>.03){cx.globalAlpha*=Math.min(.6,n.a*.6);cx.globalCompositeOperation='soft-light';cx.drawImage(c,-size/2,-size/2,size,size)}cx.restore()}
 function drawPlant(n,Q,r,s,al,gd,c){
- cx.strokeStyle='#75593b';n.seg.forEach((g,k)=>{if(k>7&&(slow>1||n.f<1))return;cx.globalAlpha=al*(k<3?.95:.75);cx.lineWidth=Math.max(.5,r*g.w*.72);cx.beginPath();g.l.forEach(([a,b])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[b].x,Q[b].y)});cx.stroke()});
+ cx.strokeStyle=SEA.has(n.org)?c.deep:'#75593b';n.seg.forEach((g,k)=>{if((k>7&&(slow>1||n.f<1))||(n.org&&k>6))return;cx.globalAlpha=al*(k<3?.95:.75);cx.lineWidth=Math.max(.5,r*g.w*.72);cx.beginPath();g.l.forEach(([a,b])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[b].x,Q[b].y)});cx.stroke()});
  // Leaves in three shades, moving slightly in the air
  const sh=[c.deep,c.color,c.mid],u=RN*s*gd*1.18;for(let q=0;q<3;q++){cx.fillStyle=sh[q];cx.globalAlpha=al*.9;cx.beginPath();for(const f of n.leaves){if(f.s!==q||(slow>1&&f.at%2))continue;const P=Q[f.at],F=Q[f.from],t=Math.atan2(P.y-F.y,P.x-F.x)+f.t+.16*Math.sin(T*3.2+f.at),L=f.l*u*(1+n.a*.12),w=L*f.w,cs=Math.cos(t),sn=Math.sin(t),ex=P.x+L*cs,ey=P.y+L*sn,mx=P.x+L*.42*cs,my=P.y+L*.42*sn;cx.moveTo(P.x,P.y);cx.quadraticCurveTo(mx-w*sn,my+w*cs,ex,ey);cx.quadraticCurveTo(mx+w*sn,my-w*cs,P.x,P.y)}cx.fill()}
  if(slow<1&&n.q.z>-.3){cx.strokeStyle=c.pale;cx.globalAlpha=al*.55;cx.lineWidth=.5*s*U;cx.beginPath();for(const f of n.leaves){const P=Q[f.at],F=Q[f.from],t=Math.atan2(P.y-F.y,P.x-F.x)+f.t+.16*Math.sin(T*3.2+f.at),L=f.l*u*.8;cx.moveTo(P.x,P.y);cx.lineTo(P.x+L*Math.cos(t),P.y+L*Math.sin(t))}cx.stroke()}
  // The base of the stem
+ if(n.org)return;
  cx.globalAlpha=al;cx.fillStyle='#6a4f34';cx.beginPath();cx.arc(n.q.x,n.q.y,r*.42,0,TAU);cx.fill();cx.fillStyle=n.a>.05?'#fffaf0':'#a88a64';cx.globalAlpha=al*(.7+.3*n.a);cx.beginPath();cx.arc(n.q.x-r*.08,n.q.y-r*.1,r*.24,0,TAU);cx.fill()}
 // Pictures of people. Each group has its own set, drawn once in small steps of movement and then reused.
 const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
@@ -200,7 +207,7 @@ function draw(){
   const h=r*(4+n.a*5);cx.globalAlpha=Math.min(1,.16+hot*.75)*n.f;cx.drawImage(glow[n.g],n.q.x-h,n.q.y-h,h*2,h*2);
   if(KIND==='social'){drawPeople(n,s,al,gs,gd);continue}
   const Q=n.pts.map((p,i)=>i?near(n,p.map(v=>v*gd)):n.q),edge=[];
-  if(KIND==='eco'){drawPlant(n,Q,r,s,al,gd,c);continue}
+  if(KIND==='eco'){if(n.org){cx.globalAlpha=.38*n.f*gs;const m=r*5.6;cx.drawImage(glow[n.g],n.q.x-m,n.q.y-m,m*2,m*2)}drawPlant(n,Q,r,s,al,gd,c);if(n.org)drawOrganism(n,r,s,al,gs);continue}
   if(gd>0){cx.strokeStyle=c.color;n.seg.forEach((g,k)=>{if(k>7&&(slow>1||n.q.z<-.35||n.f<1))return;cx.globalAlpha=al*(k<3?.96:k<6?.86:k<8?.72:.56);cx.lineWidth=Math.max(.45,r*g.w*1.2);cx.beginPath();g.l.forEach(([a,d])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[d].x,Q[d].y)});cx.stroke()});
    // Dendritic spines, on the nearer cells
    if(n.q.z>-.25&&W>600&&slow<1&&n.f===1){cx.globalAlpha=al*.6;cx.lineWidth=.75*s*U;cx.beginPath();n.spines.forEach(([a,b])=>{const p=near(n,a),q=near(n,b);cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)});cx.stroke()}
@@ -224,10 +231,10 @@ let blocks=[];
 function blocked(){blocks=[...document.querySelectorAll('#nets,#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-6,b.top-4,b.right+6,b.bottom+4]})}
 function labels(){
  const b=1;if(!(frame++%15))blocked();
- const boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*.8,v=KIND==='social'?r*4.2:r;return[n.q.x-r,n.q.y-v,n.q.x+r,n.q.y+v,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
+ const boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*(n.org?2.1*SIZE[n.org]:.8),v=KIND==='social'?r*4.2:r;return[n.q.x-r,n.q.y-v,n.q.x+r,n.q.y+v,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
  cx.textBaseline='middle';cx.lineJoin='round';
  for(const n of[...N].sort((a,b)=>rank(b)-rank(a))){if((n.f<1&&n!==hover)||n.g1<.5){n.shown=false;n.la=0;continue}
-  const big=n===sel||n===hover,fs=Math.round((W<600?11.5:13.5)*Math.min(1.2,.78+.24*n.q.s)*(big?1.2:1)*2)/2;cx.font=(big?700:600)+' '+fs+'px Manrope,system-ui,sans-serif';const w=cx.measureText(n.name).width,r=n.r*n.q.s*U*(KIND==='social'?1.45:1.25)+5,h=fs*.62,up=KIND==='social'?n.r*n.q.s*U*2.6:0;
+  const big=n===sel||n===hover,fs=Math.round((W<600?11.5:13.5)*Math.min(1.2,.78+.24*n.q.s)*(big?1.2:1)*2)/2;cx.font=(big?700:600)+' '+fs+'px Manrope,system-ui,sans-serif';const w=cx.measureText(n.name).width,r=n.r*n.q.s*U*(n.org?2.7*SIZE[n.org]:KIND==='social'?1.45:1.25)+5,h=fs*.62,up=n.org?n.r*n.q.s*U*.7*SIZE[n.org]:KIND==='social'?n.r*n.q.s*U*2.6:0;
   const spots=[[n.q.x+r,n.q.y],[n.q.x-r-w,n.q.y],[n.q.x-w/2,n.q.y-r-h-up],[n.q.x-w/2,n.q.y+r+h+up]],tryAt=[n.side||0,0,1,2,3];let ok=null;
   for(const k of tryAt){const[x,y]=spots[k],B=[x-3,y-h,x+w+3,y+h];if(B[0]<4||B[2]>W-4||B[1]<4||B[3]>H-4||boxes.some(o=>hit(B,o))||body.some(o=>o[4]!==n&&hit(B,o)))continue;ok=[x,y];n.side=k;boxes.push(B);break}
   n.shown=!!ok;n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.18;if(!ok)continue;
@@ -264,7 +271,7 @@ function paths(focus){clear();const a=by[ends[0]],b=by[ends[1]],prev=new Map([[a
  if(focus)h.focus();face(mean(lit));pulses=[];if(!paused)way.forEach((e,i)=>timers.push(setTimeout(()=>{if(route)send(e,0,new Set)},500+i*1000/SIGNAL)));kick()}
 
 // ---- Drag to turn, choose a neuron, use the keys
-let drag=null;const at=e=>{let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;const d=Math.hypot(n.q.x-e.clientX,n.q.y-e.clientY)-n.r*n.q.s*U*(KIND==='social'?1.7:1)+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
+let drag=null;const at=e=>{let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;const d=Math.hypot(n.q.x-e.clientX,n.q.y-e.clientY)-n.r*n.q.s*U*(n.org?2.4:KIND==='social'?1.7:1)+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
 cv.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,m:0};vel=0;ty=null;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.m>5){vel=dx*.003;yaw+=vel;pitch=Math.max(-.9,Math.min(.9,pitch-dy*.003))}}else if(e.pointerType!=='touch'){hover=at(e);cv.classList.toggle('hit',!!hover)}kick()});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&d.m<=5){const n=at(e);n?pick(n):clear()}kick()});
