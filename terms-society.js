@@ -1,6 +1,6 @@
 // The social network. The format is explained in terms-complexity.js.
 // The first 52 terms are listed in the same order as the complexity terms and take the same places in the network. The terms after them are placed among these.
-NETWORKS.push({id:"social",tab:"Social Challenges",about:"Terms about food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability and climate mitigation, shown as people joined by social ties",pair:["ads","trap"],
+NETWORKS.push({id:"social",tab:"Social Challenges & Responses",about:"Terms about food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability and climate mitigation, shown as people joined by social ties",pair:["ads","trap"],
 groups:[
 ["food","Food insecurity","#0f8f72","When people cannot count on having enough good food"],
 ["poverty","Poverty","#b5360f","When people lack enough to meet basic needs"],

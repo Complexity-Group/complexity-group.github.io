@@ -46,3 +46,7 @@ canvas{transition:opacity .85s}
 @media(max-width:560px){#groups.many button{min-height:25px;font-size:.74rem}#groups.many i{width:8px;height:8px;margin-right:6px}}
 /* Soft patch behind the list of groups */
 #groups::before{content:"";position:absolute;z-index:-1;inset:-8px -14px -8px -28px;background:var(--page);opacity:.72;filter:blur(9px)}
+/* On narrower windows the list of groups sits below the network buttons, which stay in front */
+#nets{z-index:1}
+@media(min-width:1001px) and (max-width:1220px){#groups{top:70px}#groups.many{display:grid;grid-template-columns:auto auto;column-gap:14px;justify-items:start}}
+@media(min-width:1001px) and (max-width:1540px) and (max-height:760px){#groups.many{top:70px}}
