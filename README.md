@@ -31,7 +31,8 @@ The drawings are metaphors, and the moving signals are not measurements. The con
 | `index.html` | The page and its headline |
 | `terms-complexity.js`, `terms-society.js`, `terms-environment.js` | The terms, definitions, groups, colors and connections of each network |
 | `app.js` | Draws the networks and rotates between them. It uses no outside libraries |
-| `organisms.js` | Draws the 21 kinds of animals, plants, fungi and other organisms |
+| `organisms.js` | The size and movement of the 21 kinds of organisms |
+| `organisms/` | The pictures of the organisms, in a field guide style |
 | `styles.css` | Type, colors and layout |
 
 ## How to cite

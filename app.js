@@ -108,10 +108,18 @@ function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalAlpha=1;cx.drawImage(fog,0,0,w*k,h*k)}
 
 // Animals, fungi and other organisms, each on a small sprig in the color of its group
-const SIZE={bee:.84,butterfly:.95,dragonfly:.95,songbird:1,heron:1.2,owl:1.02,fish:.95,whale:1.35,jellyfish:1.05,turtle:1.1,crab:.95,coral:1.1,kelp:1.12,frog:.88,wolf:1.2,bear:1.3,snail:.84,mushroom:1,cactus:1.08,conifer:1.25,flower:1.08},FLOAT={bee:3,butterfly:2.4,dragonfly:3,songbird:1.4,fish:1,whale:.7,jellyfish:.9,turtle:.9};
-function organism(name,step,small){const k='o'+name+step+small;let c=pics.get(k);if(!c){const h=small?90:230;c=document.createElement('canvas');c.width=c.height=h;const g=c.getContext('2d');g.scale(h/132,h/132);g.translate(6,6);ORGANISMS[name](g,step/STEPS);pics.set(k,c)}return c}
-function drawOrganism(n,r,s,al,gs){const size=r*8.3*SIZE[n.org],f=FLOAT[n.org]||0,fast={bee:14,butterfly:7,dragonfly:12,songbird:6}[n.org]||2.6,step=Math.round(Math.sin(T*fast+n.ph[4])*STEPS),c=organism(n.org,step,size*(cv.width/W)<70?1:0),x=n.q.x,y=n.q.y-size*.12+f*s*U*2*Math.sin(T*2.2+n.ph[5]);
- cx.globalAlpha=Math.max(al,.72*n.f);cx.save();cx.translate(x,y);cx.scale(n.dir,1);cx.drawImage(c,-size/2,-size/2,size,size);if(n.a>.03){cx.globalAlpha*=Math.min(.6,n.a*.6);cx.globalCompositeOperation='soft-light';cx.drawImage(c,-size/2,-size/2,size,size)}cx.restore()}
+const SIZE=Object.fromEntries(Object.entries(ORGANISMS).map(([k,o])=>[k,o.size]));
+const wave=document.createElement('canvas'),wctx=wave.getContext('2d');
+function drawOrganism(n,r,s,al,gs){const o=ORGANISMS[n.org];if(!o.pics.length)return;const size=r*8.3*o.size,px=size*(cv.width/W),c=o.pics[px<130?2:px<260?1:0]||o.pics[0],k=size/Math.max(c.width,c.height),w=c.width*k,h=c.height*k,ph=n.ph[4],t=T*(o.speed||1)*2.4+ph,A=(o.amount||0)*size;
+ cx.save();cx.translate(n.q.x,n.q.y-size*.1+(o.hover||0)*s*U*2*Math.sin(T*2.2+n.ph[5]));cx.scale(n.dir,1);cx.rotate((o.turn||0)+.035*Math.sin(T*1.6+ph));
+ if(o.move==='wings'){const f=1-o.amount*(.5+.5*Math.sin(t));o.axis==='y'?cx.scale(1,f):cx.scale(f,1)}
+ // Waving parts are first drawn in narrow strips on a spare canvas, each shifted a little more toward the tip
+ let pic=c,pw=w,ph2=h;if((o.move==='tail'||o.move==='hang'||o.move==='stem')&&slow<2){const N=px<90?8:18,m0=Math.ceil(.12*Math.max(c.width,c.height)),q=wave,g=wctx;q.width=c.width+m0*2;q.height=c.height+m0*2;const u=A/k;
+  for(let i=0;i<N;i++){const m=(i+.5)/N;if(o.move==='tail'){const a=Math.floor(i*c.width/N),b=Math.min(c.width,Math.floor((i+1)*c.width/N)),e=(1-m)**2*1.6*u*Math.sin(t+m*3.4);if(b>a)g.drawImage(c,a,0,b-a,c.height,m0+a,m0+e,b-a,c.height)}
+   else{const a=Math.floor(i*c.height/N),b=Math.min(c.height,Math.floor((i+1)*c.height/N)),e=(o.move==='hang'?Math.max(0,m-.3)**1.3*1.7:(1-m)**1.5)*u*Math.sin(t+m*(o.move==='hang'?5:2.2));if(b>a)g.drawImage(c,0,a,c.width,b-a,m0+e,m0+a,c.width,b-a)}}
+  pic=q;pw=q.width*k;ph2=q.height*k}
+ const put=()=>cx.drawImage(pic,-pw/2,-ph2/2,pw,ph2);
+ cx.globalAlpha=Math.max(al,(lit?.99:.86)*n.f);put();if(n.a>.03){cx.globalAlpha*=Math.min(.6,n.a*.6);cx.globalCompositeOperation='soft-light';put()}cx.restore()}
 function drawPlant(n,Q,r,s,al,gd,c){
  cx.strokeStyle=SEA.has(n.org)?c.deep:'#75593b';n.seg.forEach((g,k)=>{if((k>7&&(slow>1||n.f<1))||(n.org&&k>6))return;cx.globalAlpha=al*(k<3?.95:.75);cx.lineWidth=Math.max(.5,r*g.w*.72);cx.beginPath();g.l.forEach(([a,b])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[b].x,Q[b].y)});cx.stroke()});
  // Leaves in three shades, moving slightly in the air
@@ -294,6 +302,6 @@ function rotate(dt){if(!sel&&!route&&!grp&&!drag&&!changing&&document.activeElem
 const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>zoomBy(1.2);$('out').onclick=()=>zoomBy(1/1.2);
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick()};label();
-new ResizeObserver(()=>{size();blocked()}).observe(cv);show(0);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
+addEventListener('organism',()=>kick());new ResizeObserver(()=>{size();blocked()}).observe(cv);show(0);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
 window.__net={get N(){return N},get E(){return E},live:()=>pulses,get cur(){return cur},hurry:()=>{held=HOLD-.5},grow:v=>{age=v},get age(){return age}};
 })();
