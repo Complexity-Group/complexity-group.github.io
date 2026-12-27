@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this visualization, please cite it."
+type: software
+title: "Harness Complexity → Advance Sustainability"
+authors:
+  - name: "Complexity Group"
+license: GPL-3.0-only
+date-released: 2026-12-27
+url: "https://complexity-group.github.io/network-complexity-terms/"
+repository-code: "https://github.com/Complexity-Group/network-complexity-terms"

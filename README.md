@@ -1,0 +1,46 @@
+# Harness Complexity → Advance Sustainability
+
+**Live page:** https://complexity-group.github.io/network-complexity-terms/
+
+An opening page for Complexity Group. Three living networks take turns behind the headline:
+
+| Network | What it shows | Drawn as |
+|---|---|---|
+| Complexity Thinking | 52 complexity science terms, 108 connections | Neurons joined by axons |
+| Environmental Challenges | 52 terms on climate change, biodiversity loss, ecosystem degradation, pollution and responses to them, 108 connections | Plants joined by roots and fungal threads |
+| Social Challenges | 52 terms on overconsumption, poverty, forced migration, food insecurity and inequality, 104 connections | People joined by social ties |
+
+The three share one structure. The term in each place has the same position, color and growth order in every network, and most connections join the same places. The matching positions are for design. They do not mean that the terms are equivalent.
+
+- Each network starts with one term and grows to full size in about 25 seconds. The next network follows after 45 seconds. The rotation waits while someone explores, drags or has paused.
+- Use the buttons at the top to choose a network.
+- Choose a term in the network or the menu to read its definition and connections. The headline fades while someone explores.
+- Find one of the shortest paths between two terms, highlight a group, zoom, pause or reset. Drag to turn the network.
+- Networks appear at full size and still for people whose device is set to reduce motion.
+
+To change the timing, edit `DRIFT`, `TURN`, `SIGNAL`, `FULL` (seconds to grow) and `HOLD` (seconds per network) in `app.js`.
+
+The definitions are short introductions, and specialists in different fields may define some terms differently.
+
+The drawings are metaphors, and the moving signals are not measurements. The connections show common relationships, not every possible one.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The page and its headline |
+| `terms-complexity.js`, `terms-environment.js`, `terms-society.js` | The terms, definitions, groups, colors and connections of each network |
+| `app.js` | Draws the networks and rotates between them. It uses no outside libraries |
+| `styles.css` | Type, colors and layout |
+
+## How to cite
+
+Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/network-complexity-terms/
+
+## Research methods disclosure
+
+During the preparation of this page, Complexity Group used Claude (Claude Opus 5.6, Anthropic) to assist with choosing the terms and connections, drafting the definitions, designing the page layout and networks, and writing the HTML, CSS and JavaScript code. After using this tool, Complexity Group reviewed, edited, and validated all code and outputs and takes full responsibility for the final product.
+
+## License
+
+GNU General Public License v3.0. See `LICENSE`. The Newsreader and Manrope fonts are under the SIL Open Font License 1.1.
