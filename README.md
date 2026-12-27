@@ -1,6 +1,6 @@
 # Harness Complexity → Advance Sustainability
 
-**Live page:** https://complexity-group.github.io/home-page/
+**Live page:** https://complexity-group.github.io/home/
 
 An opening page for Complexity Group. Three living networks take turns behind the headline:
 
@@ -35,7 +35,7 @@ The drawings are metaphors, and the moving signals are not measurements. The con
 
 ## How to cite
 
-Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/home-page/
+Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/home/
 
 ## Research methods disclosure
 
