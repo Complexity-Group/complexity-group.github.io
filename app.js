@@ -87,7 +87,7 @@ function* share(A){
  const at=new Map(A.E.map(e=>[[e.a.i,e.b.i].sort()+'',e]));E.forEach(e=>{const L=far(e.a.p,e.b.p),m=at.get([e.a.i,e.b.i].sort()+''),k=L/(m||e).L,off=(m||e).off.map(o=>o.map(v=>v*k));e.off=m&&m.a.i!==e.a.i?off.reverse():off;if(m){e.o=m.o;e.v=m.v;e.ph=m.ph}e.L=L})}
 
 // Plants: leaves along the outer branches. Each group has its own kind of leaf.
-const LEAF={loss:[1,.46,.8],climate:[.8,.74,.9],damage:[1.55,.17,1]};
+const LEAF={loss:[1,.46,.8],climate:[.8,.74,.9],pollution:[1.55,.17,1]};
 const SEA=new Set(['fish','whale','jellyfish','turtle','crab','coral','kelp']); // These sit among seaweed
 function plants(){N.forEach(n=>{const sea=SEA.has(n.org),[len,wid,dense]=sea?[1.75,.15,1]:LEAF[n.g];n.leaves=[];n.dir=rnd()<.5?-1:1;n.seg.forEach((g,k)=>{if(k<(n.org?2:4)||(n.org&&k>6))return;g.l.forEach(([a,b])=>{if(rnd()>(n.org?.85:dense*(k<6?.55:.95)))return;n.leaves.push({at:b,from:a,l:(.015+rnd()*.009)*len,w:wid,t:(rnd()-.5)*1.7,s:rnd()*3|0})})})});
  // Side roots and fungal threads along each connection

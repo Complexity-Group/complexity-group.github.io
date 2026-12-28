@@ -1,4 +1,4 @@
-// The organisms in the Environmental Challenges network. The pictures are in the organisms folder and face right.
+// The organisms in the environmental network. The pictures are in the organisms folder and face right.
 // size: relative size. move: how it moves. "tail" waves the back, "hang" the lower part and "stem" the upper part. "wings" opens and closes. "still" barely moves.
 // hover: how far it drifts up and down. turn: tilt in radians. amount and speed set the strength and pace of the movement.
 const ORGANISMS={
