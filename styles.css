@@ -80,7 +80,7 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 /* Icons in place of the circles */
 i.icon{width:16px;height:16px;border-radius:0;margin-right:8px;vertical-align:-3px}.icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 /* On phones the menu moves to a second row and Donate stays beside the logo */
-@media(max-width:860px){:root{--top:105px}.top{height:105px}.top .wrap{position:relative;flex-direction:column;height:104px;border-right:1px solid var(--rule)}.logo{height:61px}.top nav{border-top:1px solid var(--rule);height:42px}.top nav a{flex:auto;padding:0 6px;font-size:.78rem}.top nav a:first-child{border-left:0}.top nav a:nth-child(4){border-right:0}.top nav .give{position:absolute;right:0;top:0;height:61px;padding:0 20px;border:0!important}}
+@media(max-width:860px){:root{--top:105px}.top{height:105px}.top .wrap{position:relative;flex-direction:column;height:104px;border-right:1px solid var(--rule)}.logo{height:61px}.top nav{border-top:1px solid var(--rule);height:42px}.top nav a{flex:auto;padding:0 6px;font-size:.78rem}.top nav a:first-child{border-left:0}.top nav a:nth-child(5){border-right:0}.top nav .give{position:absolute;right:0;top:0;height:61px;padding:0 20px;border:0!important}}
 /* Sections of the home page. .box draws the frame, with lines that fade out toward the edges of the window */
 .arrow{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.3;flex:none}
 .hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -122,6 +122,8 @@ mark{padding:0 .12em;margin:0 -.04em;background:var(--mint);color:inherit;-webki
 /* The header stays in place while the page scrolls, except on very low windows, such as a phone on its side */
 .top{position:sticky;top:0;z-index:4;background-color:var(--page)}html{scroll-padding-top:var(--top)}
 @media(max-height:480px){.top{position:relative}html{scroll-padding-top:0}#preview{top:20px}}
+@media(min-width:861px) and (max-width:1100px){.top nav a{min-width:0;padding:0 14px}}
+@media(max-width:400px){.top nav a:not(.give){padding:0 3px;font-size:min(.78rem,3.3vw)}}
 /* The Donate page */
 .pay{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 26px;background:var(--ink);color:var(--page);font:600 1rem/1.3 var(--sans);text-decoration:none}.pay:hover{background:var(--new);color:#fff}
 .lead .ask-give p{margin:0 0 24px;font-size:1.15rem;line-height:1.5;color:var(--ink2)}
