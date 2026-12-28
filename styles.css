@@ -87,4 +87,13 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 @media(max-width:560px){#networks{min-height:680px}}
 /* The Donate button. The smallest screens leave out Networks, which the logo also leads to */
 .top nav .give{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--ink);color:var(--page);border-color:var(--ink)}.top nav .give:hover{background:var(--new);color:#fff}.give svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.2}
-@media(max-width:480px){.top nav a:first-child{display:none}}
+@media(max-width:560px){.top nav a:first-child,.give svg{display:none}.top nav a{padding:0 8px}}@media(max-width:350px){.logo{padding-left:8px}.logo img{height:30px}}
+/* Pages other than the home page */
+.top nav [aria-current]{font-weight:700}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px 60px;align-items:end;padding:90px 30px 100px}.lead .eyebrow{margin:0 0 20px;font:700 .7rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.lead h1{font-size:clamp(2.5rem,5vw,4.6rem);white-space:normal;text-wrap:wrap}.lead h1::before{content:none}.lead h1 span{display:block}.lead h1 .it{margin:0 0 0 .7em}.lead>p{margin:0 0 .5em;font-size:1.15rem;line-height:1.5;color:var(--ink2)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));border:1px solid var(--rule);margin-bottom:140px}.ways::before,.ways::after{content:"";position:absolute;left:calc(-1*var(--edge));right:calc(-1*var(--edge));height:1px;top:-1px;background:linear-gradient(90deg,transparent,var(--rule) var(--edge),var(--rule) calc(100% - var(--edge)),transparent)}.ways::after{top:auto;bottom:-1px}
+.ways section{padding:34px 30px 40px}.ways section+section{border-left:1px solid var(--rule)}.ways h2{margin:0;font-weight:400;font-size:2.1rem;line-height:1.15;letter-spacing:-.025em}.ways p{margin:10px 0 28px;font-size:1.1rem;line-height:1.45;color:var(--ink2)}
+.go{display:inline-block;padding:6px 0;border-bottom:1px solid var(--ink);font:600 1rem/1.3 var(--sans);color:var(--ink);text-decoration:none}
+@media(max-width:1000px){.lead{grid-template-columns:minmax(0,1fr);padding:60px 30px 70px}.lead>p{max-width:32em}.ways{margin-bottom:100px}.ways section+section{border-left:0;border-top:1px solid var(--rule)}}
+@media(max-width:700px){.lead{padding:48px 12px 56px}.lead h1{font-size:min(9.4vw,3.4rem)}.lead h1 .it{margin-left:0}.ways section{padding:26px 14px 32px}}
