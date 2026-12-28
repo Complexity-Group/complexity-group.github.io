@@ -1,7 +1,7 @@
 // The complexity network. Edit this file to add or change its terms and connections.
 const NETWORKS=[];
 NETWORKS.push({id:"neural",tab:"Complexity Thinking",about:"Complexity science terms, shown as neurons",pair:["diversity","wicked"],
-// GROUPS: id, name, color, what the group covers.
+// GROUPS: id, name, color, what the group covers, and an optional icon (SVG shapes on a 24 by 24 grid) to show instead of a circle.
 groups:[
 ["structure","Structure & Properties","#0f8f72","What a system is made of, how it is arranged and the qualities it has"],
 ["dynamics","Dynamics & Behavior","#b5360f","How a system and its members act, change and adapt over time"],
