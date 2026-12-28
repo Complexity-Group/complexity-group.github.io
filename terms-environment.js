@@ -8,7 +8,7 @@ groups:[
 ["pollution","Pollution & Contamination","#3b63d6","How human activity releases harmful substances into air, land and water",
  "<path d='M2.500 21.500V11l6 3.500V11l6 3.500V3h4.500l1.500 18.500z'/><path d='M7 18h.1M11.500 18h.1M16 18h.1'/>"],
 ["loss","Biodiversity Loss & Resource Depletion","#0f8f72","How the variety of life is shrinking and natural resources are being used up",
- "<ellipse cx='12' cy='7' rx='6.500' ry='3.500'/><path d='M5.500 7v9.500L2.500 21h19l-3-4.500V7M12 7h.1M10 14v3.500M14.500 13v3'/>"]],
+ "<path d='M12 7.500v11M12 10C10 5 5.500 3 2.500 4c0 5 2 8.500 6 9-2.500.8-3.500 3-2.500 5.500 3 .8 5-1 6-4M12 10c2-5 6.500-7 9.500-6 0 5-2 8.500-6 9 2.500.8 3.500 3 2.500 5.500-3 .8-5-1-6-4M12 7.500 10 4.500M12 7.500l2-3'/>"]],
 terms:[
 ["decline","Species decline","loss","Falling numbers of wild plants and animals.","songbird"],
 ["fragment","Habitat fragmentation","loss","The breaking up of continuous habitat into smaller, separate pieces."],
