@@ -1,4 +1,4 @@
-# Harness Complexity → Advance Sustainability
+# Harness Complexity → Accelerate Sustainability
 
 **Live page:** https://complexity-group.github.io/website/
 
@@ -37,7 +37,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 ## How to cite
 
-Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/website/
+Complexity Group. (2026). *Harness Complexity → Accelerate Sustainability* [Interactive visualization]. https://complexity-group.github.io/website/
 
 ## Research methods disclosure
 
