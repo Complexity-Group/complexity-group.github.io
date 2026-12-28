@@ -324,7 +324,8 @@ cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0]
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('panel').hidden||grp)){clear();kick()}});
 
 // ---- Controls
-const sorted=()=>[...GROUPS].sort((a,b)=>a[1].localeCompare(b[1])); // Topics in alphabetical order
+// Topics are in alphabetical order, unless the network has keepOrder. Then they stay in the order of its file.
+const sorted=()=>NETWORKS[cur].keepOrder?GROUPS:[...GROUPS].sort((a,b)=>a[1].localeCompare(b[1]));
 function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(o)}sorted().forEach(([id,name])=>{const g=document.createElement('optgroup');g.label=name;N.filter(n=>n.g===id).sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>{const o=el('option',n.name);o.value=n.id;g.append(o)});s.append(g)})}
 $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
 // ---- Rotating between the networks. It waits while someone explores, drags or has paused.
