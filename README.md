@@ -40,7 +40,8 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `app.js` | Draws the networks and rotates between them. It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header is repeated here, so change the menu in both pages |
 | `projects.js` | Shows a project's description beside the list when someone points at it |
-| `logo.png` | The Complexity Group symbol, used in the header and as the browser tab icon |
+| `logo.svg` | The Complexity Group symbol, used in the header |
+| `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
 | `organisms.js` | The size and movement of the 21 kinds of organisms |
 | `organisms/` | The pictures of the organisms, in a field guide style |
 | `styles.css` | Type, colors and layout |
