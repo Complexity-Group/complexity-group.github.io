@@ -2,7 +2,7 @@
 
 **Live page:** https://complexity-group.github.io/website/
 
-The home page of Complexity Group. It opens with a living network behind the headline, followed by a list of projects that links to each project's own page.
+The home page of Complexity Group. It opens with a living network behind the headline, followed by who we are, the global challenges, the projects with links to their own pages, our approach, why complexity matters, about and how to get involved.
 
 The network shows Complexity Thinking: 52 complexity science terms in three groups with 108 connections, drawn as neurons joined by axons.
 
@@ -26,11 +26,12 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 | File | What it is |
 |---|---|
-| `index.html` | The page: header and menu, headline, and the list of projects |
+| `index.html` | The page: header and menu, headline, all sections and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations` or `thinking` |
+| `photos/` | The photos in Our Approach and About |
 | `terms-complexity.js` | The terms, definitions, groups, colors and connections of the network |
 | `app.js` | Draws the network. It uses no outside libraries |
-| `contact/index.html` | The Contact page. The header is repeated here, so change the menu in both pages |
-| `projects.js` | Shows a project's description beside the list when someone points at it |
+| `contact/index.html` | The Contact page. The header and footer are repeated here, so change them in both pages |
+| `projects.js` | Filters the projects, and shows a project's description beside the list when someone points at it |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
 | `styles.css` | Type, colors and layout |
