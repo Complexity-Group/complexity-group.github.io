@@ -102,7 +102,7 @@ function people(){E.forEach(e=>{e.end=1});const grown=CAST.map((p,i)=>i).filter(
 
 // ---- State
 const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,last=0,raf=0,next=.4;
-function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,slow?1:Math.max(1,Math.sqrt(3.6e6/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
+function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
 // ---- Signals travel along an axon from the first term to the second. A neuron that fires sends signals down all of its axons at once.
 const send=(e,left,fired)=>{if(pulses.length<170&&(e.g1===1||route||sel))pulses.push({e,t:0,left,fired})};
@@ -276,13 +276,18 @@ function labels(){
   for(const k of tryAt){const[x,y]=spots[k],B=[x-3,y-h,x+w+3,y+h];if(B[0]<4||B[2]>W-4||B[1]<4||B[3]>H-4||boxes.some(o=>hit(B,o))||body.some(o=>o[4]!==n&&hit(B,o)))continue;ok=[x,y];n.side=k;boxes.push(B);break}
   n.shown=!!ok;n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.18;if(!ok)continue;
   cx.globalAlpha=b*(paused?1:n.la)*(big||lit?1:Math.max(.66,Math.min(1,.86+.4*n.q.z)));cx.lineWidth=5;cx.strokeStyle='rgba(235,232,225,.9)';cx.strokeText(n.name,...ok);cx.fillStyle='#22211d';cx.fillText(n.name,...ok)}}
+const lighter=()=>{if(slow<2){slow++;avg=16;size()}};
 let frame=0,inView=true; // Drawing stops while the networks are scrolled out of view
 function ease(dt){const k=1-Math.exp(-dt*4);
  if(ty!==null){let d=(ty-yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;yaw+=d*k;pitch+=(tp-pitch)*k;if(Math.abs(d)<.003&&Math.abs(tp-pitch)<.003)ty=null}
  zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
-function loop(t){raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(!paused){step(dt);rotate(dt)}const moving=ease(paused&&still?1:dt);
- // On a slower computer, draw less detail. This comes before drawing, because a change of size clears the canvas.
- if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>27&&slow<2){slow++;avg=16;size()}}
+function loop(t){
+ // About 60 drawings a second are enough. Faster screens skip every other one, which halves the work.
+ if(t-last<10.5){raf=requestAnimationFrame(loop);return}
+ raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(!paused){step(dt);rotate(dt)}const moving=ease(paused&&still?1:dt);
+ // A slower computer draws less detail from the next network on (see show), where the change is hidden by the fade.
+ // Only a very slow one changes at once. This comes before drawing, because a change of size clears the canvas.
+ if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>90)lighter()}
  draw();
  // size() may already have asked for the next frame. A second request would start a second loop.
  if(!raf&&inView&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
@@ -324,7 +329,7 @@ function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(
 $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
 // ---- Rotating between the networks. It waits while someone explores, drags or has paused.
 const HOLD=45;let held=0,changing=false;
-function show(i){ready(NETWORKS[0]);cur=i;const w=NETWORKS[i];ready(w);({G,N,by,E,FAR,busy,glow}=w.net);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
+function show(i){if(avg>27)lighter();ready(NETWORKS[0]);cur=i;const w=NETWORKS[i];ready(w);({G,N,by,E,FAR,busy,glow}=w.net);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
  $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);sorted().forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
  $('go').replaceChildren();opts($('go'),'Choose a term');cv.setAttribute('aria-label','Moving network. '+w.about+'. Use the arrow keys to turn it, or choose a term from the menu.');
  [...$('nets').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('panel').hidden=true;sel=route=grp=lit=null;marks()}
