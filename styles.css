@@ -65,9 +65,9 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 @media(max-width:1000px){.side{display:none}.table{grid-template-columns:minmax(0,1fr)}#projects{padding:80px 0 100px}}
 @media(max-width:700px){.wrap{--edge:12px}.logo{padding-left:12px}.top nav a{min-width:0;padding:0 14px;font-size:.8rem}.intro{padding:0 12px}.intro h2{margin-bottom:36px}.heads{display:none}.table li{grid-template-columns:44px auto minmax(0,1fr);padding:18px 14px 20px 0}.table li:first-child{border-top:0}.table li>*,.table li>*+*{border:0;padding:0}.table li .no{padding:5px 0 0 14px!important}.table li .what{grid-column:2/4}.field,.act{grid-row:2;padding-top:10px!important}.field{grid-column:2}.act{grid-column:3}.act::before{content:"·";margin:0 8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* The Donate button. The smallest screens leave out Network, which the logo also leads to */
+/* The Donate button. */
 .top nav .give{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--ink);color:var(--page);border-color:var(--ink)}.top nav .give:hover{background:var(--new);color:#fff}.give svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.2}
-@media(max-width:560px){.top nav a:first-child,.give svg{display:none}.top nav a{padding:0 8px}}@media(max-width:385px){.logo{padding-left:8px}.logo{gap:5px;font-size:.76rem}.logo img{width:30px;height:30px}}
+@media(max-width:560px){.give svg{display:none}.top nav a{padding:0 8px}}@media(max-width:385px){.logo{padding-left:8px}.logo{gap:5px;font-size:.76rem}.logo img{width:30px;height:30px}}
 @media(max-width:340px){.logo{gap:4px;font-size:.66rem}.logo img{width:22px;height:22px}}
 /* Pages other than the home page */
 .top nav [aria-current]{font-weight:700}
