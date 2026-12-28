@@ -129,3 +129,4 @@ mark{padding:0 .12em;margin:0 -.04em;background:var(--mint);color:inherit;-webki
 .giving{margin-block:110px 140px}.giving dl>div:first-child{border-top:0}.giving dl>div:last-child{border-bottom:0}.giving dd a{color:inherit;text-underline-offset:4px}
 .top nav .give[aria-current]{background:var(--new);border-color:var(--new)}
 @media(max-width:700px){.sub{padding-inline:12px}.giving{margin-block:72px 84px}}
+.lead .ask-give .note{margin:14px 0 0;font:400 .84rem/1.4 var(--sans)}
