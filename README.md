@@ -2,7 +2,9 @@
 
 **Live page:** https://complexity-group.github.io/home/
 
-An opening page for Complexity Group. Three living networks take turns behind the headline:
+The home page of Complexity Group. It opens with three living networks behind the headline, followed by a list of projects that links to each project's own page.
+
+The three networks take turns:
 
 | Network | What it shows | Drawn as |
 |---|---|---|
@@ -16,6 +18,7 @@ The three share one structure where possible. The first 52 social terms have the
 - Use the buttons at the top to choose a network.
 - Choose a term in the network or the menu to read its definition and connections. The headline fades while someone explores.
 - Find one of the shortest paths between two terms, highlight a group, zoom, pause or reset. Drag to turn the network.
+- The networks stop drawing while they are scrolled out of view. On a touch screen, swipe up or down to scroll and sideways to turn the network.
 - Networks appear at full size and still for people whose device is set to reduce motion.
 
 To change the timing, edit `DRIFT`, `TURN`, `SIGNAL`, `FULL` (seconds to grow) and `HOLD` (seconds per network) in `app.js`.
@@ -24,13 +27,19 @@ The definitions are short introductions, and specialists in different fields may
 
 The drawings are metaphors, and the moving signals are not measurements. The connections show common relationships, not every possible one.
 
+## Adding a project
+
+Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field and activity. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
+
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | The page and its headline |
+| `index.html` | The page: header and menu, headline, and the list of projects |
 | `terms-complexity.js`, `terms-society.js`, `terms-environment.js` | The terms, definitions, groups, colors and connections of each network |
 | `app.js` | Draws the networks and rotates between them. It uses no outside libraries |
+| `projects.js` | Shows a project's description beside the list when someone points at it |
+| `logo.webp` | The Complexity Group logo |
 | `organisms.js` | The size and movement of the 21 kinds of organisms |
 | `organisms/` | The pictures of the organisms, in a field guide style |
 | `styles.css` | Type, colors and layout |
