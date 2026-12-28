@@ -38,6 +38,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `index.html` | The page: header and menu, headline, and the list of projects |
 | `terms-complexity.js`, `terms-society.js`, `terms-environment.js` | The terms, definitions, groups, colors and connections of each network |
 | `app.js` | Draws the networks and rotates between them. It uses no outside libraries |
+| `contact/index.html` | The Contact page. The header is repeated here, so change the menu in both pages |
 | `projects.js` | Shows a project's description beside the list when someone points at it |
 | `logo.webp` | The Complexity Group logo |
 | `organisms.js` | The size and movement of the 21 kinds of organisms |
