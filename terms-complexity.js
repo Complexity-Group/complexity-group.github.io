@@ -61,7 +61,14 @@ terms:[
 ["leverage","Leverage points","analysis","Places in a system where a small shift can lead to large changes."],
 ["unintended","Unintended consequences","dynamics","Outcomes of an action that were not planned or expected."],
 ["simulation","Simulation models","analysis","Computer models used to explore how a system might behave under different conditions."],
-["wicked","Wicked problems","analysis","Problems with no agreed definition and no final solution, such as climate change."]],
+["wicked","Wicked problems","analysis","Problems with no agreed definition and no final solution, such as climate change."],
+["causal","Causal inference","analysis","Using data and reasoning to work out whether one thing causes another, rather than only occurring with it."],
+["interdisc","Interdisciplinarity","analysis","Combining knowledge and methods from different fields to study problems that no single field can explain."],
+["multimethod","Multi-method research","analysis","Using several research methods together, so that each covers what the others miss."],
+["perspectives","Multiple perspectives","analysis","Viewpoints from different people and fields, which together show more of a system than any one alone."],
+["netanalysis","Network analysis","analysis","Mapping and measuring connections to see how the structure of a system shapes what happens in it."],
+["tracing","Process tracing","analysis","Following the evidence step by step within a case to see how a cause led to an outcome."],
+["scenario","Scenario analysis","analysis","Comparing several plausible futures to test plans and prepare for change."]],
 // LINKS: [from, phrase, to]. Read each one as a sentence.
 links:[
 ["system","are made of","elements"],["system","are held together by","relationships"],["system","are set apart by","boundary"],["system","can be mapped as","network"],["system","can give rise to","emergence"],
@@ -80,4 +87,5 @@ links:[
 ["adaptation","can build","resilience"],["adaptation","can happen through","learning"],["adaptation","can happen through","evolution"],["learning","updates","mental"],["learning","helps people cope with","uncertainty"],["evolution","can be pictured on","landscape"],["coevolution","is a form of","evolution"],["coevolution","reshapes","landscape"],["landscape","show the challenge of","adaptation"],
 ["resilience","is related to","robustness"],["resilience","can delay or prevent","tipping"],["robustness","is supported by","redundancy"],["redundancy","can support","resilience"],["transformation","can begin at","leverage"],["transformation","can require new","mental"],
 ["mental","are limited by","bounded"],["mental","shape","goals"],["systemsthinking","can improve","mental"],["systemsthinking","looks for","leverage"],["systemsthinking","traces","feedback"],["systemsthinking","asks about","boundary"],["systemsthinking","considers","causes"],["causes","add to","wicked"],["causes","interact through","nonlinearity"],["uncertainty","is part of","wicked"],
-["bounded","can lead to","unintended"],["goals","can conflict in","wicked"],["goals","can act as","leverage"],["simulation","explore","emergence"],["simulation","help explore","uncertainty"],["simulation","support","systemsthinking"],["simulation","can represent","stocks"],["leverage","can act through","feedback"],["wicked","often bring","unintended"]]};
+["bounded","can lead to","unintended"],["goals","can conflict in","wicked"],["goals","can act as","leverage"],["simulation","explore","emergence"],["simulation","help explore","uncertainty"],["simulation","support","systemsthinking"],["simulation","can represent","stocks"],["leverage","can act through","feedback"],["wicked","often bring","unintended"],
+["perspectives","widen","mental"],["perspectives","help people understand","wicked"],["perspectives","enrich","scenario"],["systemsthinking","draws on","perspectives"],["interdisc","brings together","perspectives"],["interdisc","can call for","multimethod"],["interdisc","helps people address","wicked"],["multimethod","can include","simulation"],["multimethod","can include","netanalysis"],["multimethod","can include","tracing"],["netanalysis","maps","network"],["netanalysis","can find","hub"],["netanalysis","can measure","modularity"],["causal","tries to untangle","causes"],["causal","is made harder by","feedback"],["tracing","can support","causal"],["tracing","can reveal","path"],["scenario","helps people plan for","uncertainty"],["scenario","can draw on","simulation"],["scenario","can help guide","transformation"]]};

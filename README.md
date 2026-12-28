@@ -4,7 +4,7 @@
 
 The home page of Complexity Group. It opens with a living network behind the headline, followed by who we are, the global challenges, the projects with links to their own pages, our approach, why complexity matters, about, and how to get involved.
 
-The network shows Complexity Thinking: 52 complexity science terms in three groups with 108 connections, drawn as neurons joined by axons.
+The network shows Complexity Thinking: 59 complexity science terms in three groups with 128 connections, drawn as neurons joined by axons.
 
 - It starts with one term and grows to full size in about 25 seconds.
 - Choose a term in the network or the menu to read its definition and connections. The headline fades while someone explores.
