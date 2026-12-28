@@ -85,3 +85,6 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* On small phones, leave room for the list of groups above the headline */
 @media(max-width:560px){#networks{min-height:680px}}
+/* The Donate button. The smallest screens leave out Networks, which the logo also leads to */
+.top nav .give{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--ink);color:var(--page);border-color:var(--ink)}.top nav .give:hover{background:var(--new);color:#fff}.give svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.2}
+@media(max-width:480px){.top nav a:first-child{display:none}}
