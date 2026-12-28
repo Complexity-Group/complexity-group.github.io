@@ -136,6 +136,7 @@ mark{padding:0 .12em;margin:0 -.04em;background:var(--mint);color:inherit;-webki
 .board li{min-width:150px;text-align:center;font-size:1.06rem;line-height:1.35}.board li a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}.board li a:hover{color:var(--new)}.board small{display:block;margin-top:2px;font:400 .8rem/1.4 var(--sans);color:var(--ink2)}
 .right .board img,.face{display:block;width:96px;height:96px;border-radius:50%;margin:0 auto 10px;object-fit:cover}.face{display:grid;place-items:center;border:1px solid var(--rule);font-size:1.6rem;color:var(--ink2)}
 @media(max-width:560px){.board ul{gap:18px 8px}.board li{flex:1 1 130px;min-width:130px}}
+@media(min-width:561px){.board ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}.board li{min-width:0}}
 /* The Newsletter page */
 .signup{margin-bottom:140px}.signup .left p{margin:20px 0 0;max-width:24em;font-size:1.06rem;line-height:1.5;color:var(--ink2)}
 .signup form{display:grid;grid-template-columns:1fr 1fr;gap:24px 26px;padding:34px 30px 38px}.signup form p{min-width:0;margin:0;padding:0;border:0}.signup .wide{grid-column:1/3}
