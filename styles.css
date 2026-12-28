@@ -59,7 +59,7 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 .table h3{margin:0;font-weight:400;font-size:1.55rem;line-height:1.2;letter-spacing:-.015em}.table h3 a{color:inherit;text-decoration:none}.table h3 a::after{content:"";position:absolute;inset:0}
 .table h3 a:focus-visible{outline:0}.table h3 a:focus-visible::after{outline:3px solid var(--focus);outline-offset:-4px}.table li:has(a):hover h3{color:var(--new)}
 .table li p{margin:8px 0 0;font-size:1.06rem;line-height:1.45;color:var(--ink2)}
-.side{grid-column:2;grid-row:1/3;border-left:1px solid var(--rule);padding:18px 28px}#preview{position:sticky;top:20px}#preview p{margin:0;font-size:1.1rem;line-height:1.45;color:var(--ink2)}#preview .hint{font-style:italic}#preview .name{margin-bottom:12px;font-size:1.55rem;line-height:1.2;letter-spacing:-.015em;color:var(--ink)}
+.side{grid-column:2;grid-row:1/3;border-left:1px solid var(--rule);padding:18px 28px}#preview{position:sticky;top:calc(var(--top) + 20px)}#preview p{margin:0;font-size:1.1rem;line-height:1.45;color:var(--ink2)}#preview .hint{font-style:italic}#preview .name{margin-bottom:12px;font-size:1.55rem;line-height:1.2;letter-spacing:-.015em;color:var(--ink)}
 /* With a preview beside the list, descriptions stay available to screen readers only */
 @media(min-width:1001px){.table li p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:1000px){.side{display:none}.table{grid-template-columns:minmax(0,1fr)}#projects{padding:80px 0 100px}}
@@ -119,3 +119,6 @@ mark{padding:0 .12em;margin:0 -.04em;background:var(--mint);color:inherit;-webki
 .table h3 small{margin-left:6px;font:500 .68rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}.cols address{margin-top:12px;font-style:normal;font-size:1.02rem;line-height:1.45;color:var(--ink2)}
 .ein{white-space:nowrap}
 @media(max-width:560px){dl>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* The header stays in place while the page scrolls, except on very low windows, such as a phone on its side */
+.top{position:sticky;top:0;z-index:4;background-color:var(--page)}html{scroll-padding-top:var(--top)}
+@media(max-height:480px){.top{position:relative}html{scroll-padding-top:0}#preview{top:20px}}
