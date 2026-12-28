@@ -3,9 +3,12 @@ const NETWORKS=[];
 NETWORKS.push({id:"neural",tab:"Complexity Thinking",about:"Complexity science terms, shown as neurons",pair:["diversity","wicked"],
 // GROUPS: id, name, color, what the group covers, and an optional icon (SVG shapes on a 24 by 24 grid) to show instead of a circle.
 groups:[
-["structure","Structure & Properties","#0f8f72","What a system is made of, how it is arranged and the qualities it has"],
-["dynamics","Dynamics & Behavior","#b5360f","How a system and its members act, change and adapt over time"],
-["analysis","Measurement & Analysis","#3b63d6","How people study, model and make sense of systems"]],
+["structure","Structure & Properties","#0f8f72","What a system is made of, how it is arranged and the qualities it has",
+ "<path d='M12 2.500 20.500 7v10L12 21.500 3.500 17V7z'/><path d='M3.500 7 12 11.500 20.500 7M12 11.500v10'/>"],
+["dynamics","Dynamics & Behavior","#b5360f","How a system and its members act, change and adapt over time",
+ "<path d='M4 11a8.200 8.200 0 0 1 14.500-4.200L20.500 9M20.500 3.500V9H15M20 13a8.200 8.200 0 0 1-14.500 4.200L3.500 15M3.500 20.500V15H9'/>"],
+["analysis","Measurement & Analysis","#3b63d6","How people study, model and make sense of systems",
+ "<circle cx='10.500' cy='10.500' r='7'/><path d='M15.700 15.700 21.500 21.500'/>"]],
 // TERMS: id, name, group, definition.
 terms:[
 ["system","Systems","structure","Sets of parts whose relationships make them behave as a whole."],
