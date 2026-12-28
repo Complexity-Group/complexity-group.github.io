@@ -1,6 +1,5 @@
 // The complexity network. Edit this file to add or change its terms and connections.
-const NETWORKS=[];
-NETWORKS.push({id:"neural",keepOrder:true,tab:"Complexity Thinking",about:"Complexity science terms, shown as neurons",pair:["diversity","wicked"],
+const NETWORK={pair:["diversity","wicked"],
 // GROUPS: id, name, color, what the group covers, and an optional icon (SVG shapes on a 24 by 24 grid) to show instead of a circle.
 groups:[
 ["structure","Structure & Properties","#0f8f72","What a system is made of, how it is arranged and the qualities it has",
@@ -81,4 +80,4 @@ links:[
 ["adaptation","can build","resilience"],["adaptation","can happen through","learning"],["adaptation","can happen through","evolution"],["learning","updates","mental"],["learning","helps people cope with","uncertainty"],["evolution","can be pictured on","landscape"],["coevolution","is a form of","evolution"],["coevolution","reshapes","landscape"],["landscape","show the challenge of","adaptation"],
 ["resilience","is related to","robustness"],["resilience","can delay or prevent","tipping"],["robustness","is supported by","redundancy"],["redundancy","can support","resilience"],["transformation","can begin at","leverage"],["transformation","can require new","mental"],
 ["mental","are limited by","bounded"],["mental","shape","goals"],["systemsthinking","can improve","mental"],["systemsthinking","looks for","leverage"],["systemsthinking","traces","feedback"],["systemsthinking","asks about","boundary"],["systemsthinking","considers","causes"],["causes","add to","wicked"],["causes","interact through","nonlinearity"],["uncertainty","is part of","wicked"],
-["bounded","can lead to","unintended"],["goals","can conflict in","wicked"],["goals","can act as","leverage"],["simulation","explore","emergence"],["simulation","help explore","uncertainty"],["simulation","support","systemsthinking"],["simulation","can represent","stocks"],["leverage","can act through","feedback"],["wicked","often bring","unintended"]]});
+["bounded","can lead to","unintended"],["goals","can conflict in","wicked"],["goals","can act as","leverage"],["simulation","explore","emergence"],["simulation","help explore","uncertainty"],["simulation","support","systemsthinking"],["simulation","can represent","stocks"],["leverage","can act through","feedback"],["wicked","often bring","unintended"]]};
