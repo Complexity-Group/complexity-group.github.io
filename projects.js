@@ -2,7 +2,7 @@
 // On narrow windows styles.css shows each description under its title instead of the preview.
 (()=>{
 const $=id=>document.getElementById(id),rows=[...document.querySelectorAll('#projects li')],buttons=[...$('filters').querySelectorAll('button')];
-const show=li=>{const name=document.createElement('p'),text=document.createElement('p'),about=li.querySelector('.what p');name.className='name';name.textContent=li.querySelector('h3').textContent;text.textContent=about?about.textContent:li.querySelector('.field').textContent+' · '+li.querySelector('.act').textContent;$('preview').replaceChildren(name,text)};
+const show=li=>{const name=document.createElement('p'),text=document.createElement('p'),about=li.querySelector('.what p');name.className='name';name.textContent=li.querySelector('h3').firstChild.textContent.trim();text.textContent=about?about.textContent:li.querySelector('.field').textContent+' · '+li.querySelector('.act').textContent;$('preview').replaceChildren(name,text)};
 rows.forEach(li=>{li.addEventListener('pointerenter',()=>show(li));li.addEventListener('focusin',()=>show(li))});
 
 // A project's activity is the text in its last column. Its challenge, if it has one, is in data-challenge.
