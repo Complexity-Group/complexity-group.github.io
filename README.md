@@ -8,7 +8,7 @@ The network shows Complexity Thinking: 52 complexity science terms in three grou
 
 - It starts with one term and grows to full size in about 25 seconds.
 - Choose a term in the network or the menu to read its definition and connections. The headline fades while someone explores.
-- Find one of the shortest paths between two terms, zoom, pause, or reset. Drag to turn the network.
+- Find one of the shortest paths between two terms, view one category of terms, zoom, pause, or reset. Drag to turn the network.
 - The network stops drawing while it is scrolled out of view. On a touch screen, swipe up or down to scroll and sideways to turn the network.
 - The network appears at full size and still for people whose device is set to reduce motion.
 
