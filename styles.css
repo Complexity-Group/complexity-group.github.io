@@ -19,7 +19,7 @@ h1 span{display:block}h1 .it{font-style:italic;margin-top:.14em}h1 .ar{width:.86
 .front{transition:opacity .45s}.explore .front{opacity:0}
 canvas:focus-visible{outline:3px solid var(--focus);outline-offset:-4px}
 button,select{font:500 .84rem/1.2 var(--sans);color:var(--ink);background:none;border:0;min-height:42px;padding:0 13px;cursor:pointer}button:hover{color:var(--new)}button:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-#groups{position:absolute;isolation:isolate;left:28px;top:20px;display:flex;flex-direction:column;align-items:flex-start}#groups button{min-height:32px;padding:0 8px 0 0}#groups button{text-shadow:0 0 4px var(--page),0 0 4px var(--page),0 0 8px var(--page),0 0 8px var(--page)}
+#groups{position:absolute;isolation:isolate;left:28px;top:20px;display:flex;flex-direction:column;align-items:flex-start}#groups p{margin:0 0 6px;font:700 .98rem/1.3 var(--sans);text-shadow:0 0 4px var(--page),0 0 8px var(--page)}#groups button{min-height:32px;padding:0 8px 0 0}#groups button{text-shadow:0 0 4px var(--page),0 0 4px var(--page),0 0 8px var(--page),0 0 8px var(--page)}
 i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}#groups [aria-pressed=true]{text-decoration:underline;text-underline-offset:6px}#groups.some [aria-pressed=false]{color:var(--ink2)}
 #tools{position:absolute;left:28px;bottom:24px;display:flex;border:1px solid var(--rule);background:var(--page)}#tools>*+*{border-left:1px solid var(--rule)}#tools select{background:var(--page);width:210px}
 #panel{position:absolute;right:0;top:0;bottom:0;width:360px;overflow-y:auto;overscroll-behavior:contain;padding:26px 28px;background:rgba(235,232,225,.96);border-left:1px solid var(--rule)}#panel[hidden]{display:none}
@@ -28,31 +28,16 @@ i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10p
 #panel ul{list-style:none;margin:0 0 14px;padding:0;border-bottom:1px solid #cfcabe}#panel li{border-top:1px solid #cfcabe;padding:9px 0;font-size:1.02rem;line-height:1.4;color:var(--ink2)}#panel li b{font-weight:400;color:var(--ink)}#panel li button{font:400 1.02rem/1.4 var(--serif);min-height:0;padding:2px 0;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #panel>button:last-child{padding:0;font-weight:600;border-bottom:1px solid var(--ink);min-height:34px}
 .pick{display:grid;gap:12px;margin:6px 0 16px}.pick label{font:700 .7rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase}.pick select{display:block;width:100%;margin-top:6px;font:400 1.05rem var(--serif);letter-spacing:0;text-transform:none;border:1px solid var(--rule);background:var(--page)}
-@media(max-width:1000px){#panel{left:0;top:auto;width:auto;height:46%;border-left:0;border-top:1px solid var(--rule);padding:20px}body:has(#panel:not([hidden])) #tools{display:none}#groups{left:16px;right:16px;top:8px;flex-flow:row wrap;gap:0 10px}#tools{left:12px;right:12px;bottom:12px}#tools select{flex:1;min-width:0}}
+@media(max-width:1000px){#panel{left:0;top:auto;width:auto;height:46%;border-left:0;border-top:1px solid var(--rule);padding:20px}body:has(#panel:not([hidden])) #tools{display:none}#groups{left:16px;right:16px;top:8px;flex-flow:row wrap;gap:0 10px}#groups p{width:100%;margin:4px 0 0}#tools{left:12px;right:12px;bottom:12px}#tools select{flex:1;min-width:0}}
 @media(max-width:560px){#tools button{padding:0 9px;font-size:.78rem}#tools select{padding:0 6px;font-size:.78rem}}
 @media(max-width:700px){h1{font-size:min(7.9vw,3.2rem)}}
 @media(prefers-reduced-motion:reduce){.front{transition:none}}
 @media(min-width:900px){h1{font-size:min(4.6vw,5.2rem);white-space:nowrap}h1 span{display:inline}h1 .ar{margin:0 .2em 0 .24em}}
-/* Network switch */
-canvas{transition:opacity .85s}
-#nets{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;border:1px solid var(--rule);background:var(--page);white-space:nowrap}#nets button{position:relative;padding:0 18px}#nets button+button{border-left:1px solid var(--rule)}#nets [aria-pressed=true]{font-weight:700}
-#nets .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--new);transform:scaleX(0);transform-origin:left}#nets [aria-pressed=false] .bar{display:none}
-@media(min-width:1001px){body:has(#panel:not([hidden])) #nets{left:calc(50% - 180px + 60px)}}
-@media(max-width:1000px){#nets{left:12px;right:12px;top:10px;transform:none}#nets button{flex:1;padding:0 6px;font-size:.78rem}#groups{top:58px}}
-@media(prefers-reduced-motion:reduce){canvas{transition:none}}
-@media(max-width:560px){#nets button{white-space:normal;line-height:1.2;font-size:.76rem;min-height:48px;padding:4px 4px}#groups{top:64px}}
-/* A long list of groups is set closer together, in two columns where the window is short */
-#groups.many button{min-height:27px}@media(min-width:1001px) and (max-height:822px){#groups.many{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:14px;justify-items:start}}
-@media(max-width:560px){#groups.many button{min-height:25px;font-size:.74rem}#groups.many i{width:8px;height:8px;margin-right:6px}}
 /* Soft patch behind the list of groups */
 #groups::before{content:"";position:absolute;z-index:-1;inset:-8px -14px -8px -28px;background:var(--page);opacity:.72;filter:blur(9px)}
-/* On narrower windows the list of groups sits below the network buttons, which stay in front */
-#nets{z-index:1}
-@media(min-width:1001px) and (max-width:1220px){#groups{top:70px}#groups.many{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:14px;justify-items:start}}
-@media(min-width:1001px) and (max-width:1540px) and (max-height:822px){#groups.many{top:70px}}
-/* The networks fill the window below the header */
-#networks{position:relative;height:calc(100vh - 63px);height:calc(100svh - 63px);min-height:560px;overflow:hidden;isolation:isolate}
-#networks::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--rule) 12%,var(--rule) 88%,transparent);pointer-events:none}
+/* The network fills the window below the header */
+#network{position:relative;height:calc(100vh - 63px);height:calc(100svh - 63px);min-height:560px;overflow:hidden;isolation:isolate}
+#network::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--rule) 12%,var(--rule) 88%,transparent);pointer-events:none}
 .more{position:relative;display:inline-flex;align-items:center;gap:9px;margin-top:1.5em;padding:6px 0;border-bottom:1px solid var(--ink);font:600 .9rem/1.3 var(--sans);color:var(--ink);text-decoration:none;pointer-events:auto}.more svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.3}
 .front{transition:opacity .45s,visibility .45s}.explore .front{visibility:hidden}
 /* Header, menu and projects. Thin lines fade out toward the edges of the window, as in the main design */
@@ -84,8 +69,8 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 @media(max-width:700px){.wrap{--edge:12px}.logo{padding-left:12px}.top nav a{min-width:0;padding:0 14px;font-size:.8rem}.intro{padding:0 12px}.intro h2{margin-bottom:36px}.heads{display:none}.table li{grid-template-columns:44px auto minmax(0,1fr);padding:18px 14px 20px 0}.table li:first-child{border-top:0}.table li>*,.table li>*+*{border:0;padding:0}.table li .no{padding:5px 0 0 14px!important}.table li .what{grid-column:2/4}.field,.act{grid-row:2;padding-top:10px!important}.field{grid-column:2}.act{grid-column:3}.act::before{content:"·";margin:0 8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* On small phones, leave room for the list of groups above the headline */
-@media(max-width:560px){#networks{min-height:680px}}
-/* The Donate button. The smallest screens leave out Networks, which the logo also leads to */
+@media(max-width:560px){#network{min-height:680px}}
+/* The Donate button. The smallest screens leave out Network, which the logo also leads to */
 .top nav .give{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--ink);color:var(--page);border-color:var(--ink)}.top nav .give:hover{background:var(--new);color:#fff}.give svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.2}
 @media(max-width:560px){.top nav a:first-child,.give svg{display:none}.top nav a{padding:0 8px}}@media(max-width:385px){.logo{padding-left:8px}.logo{gap:5px;font-size:.76rem}.logo img{width:30px;height:30px}}
 @media(max-width:340px){.logo{gap:4px;font-size:.66rem}.logo img{width:22px;height:22px}}
@@ -98,11 +83,6 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 .go{display:inline-block;padding:6px 0;border-bottom:1px solid var(--ink);font:600 1rem/1.3 var(--sans);color:var(--ink);text-decoration:none}
 @media(max-width:1000px){.lead{grid-template-columns:minmax(0,1fr);padding:60px 30px 70px}.lead>p{max-width:32em}.ways{margin-bottom:100px}.ways section+section{border-left:0;border-top:1px solid var(--rule)}}
 @media(max-width:700px){.lead{padding:48px 12px 56px}.lead h1{font-size:min(9.4vw,3.4rem)}.lead h1 .it{margin-left:0}.ways section{padding:26px 14px 32px}}
-/* The network names need more room on middle-sized windows, above all beside an open panel */
-@media(min-width:1001px) and (max-width:1400px){#groups{top:70px}}
-@media(min-width:1001px) and (max-width:1660px){body:has(#panel:not([hidden])) #groups{top:70px}}
-@media(min-width:1001px) and (max-width:1220px){body:has(#panel:not([hidden])) #nets{left:calc(50% - 180px)}body:has(#panel:not([hidden])) #nets button{padding:0 9px;font-size:.76rem}}
-@media(max-width:389px){#groups{top:84px}}
 #panel .close+.eyebrow{margin-right:34px}
 /* Icons in place of the circles */
 i.icon{width:16px;height:16px;border-radius:0;margin-right:8px;vertical-align:-3px}.icon svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
