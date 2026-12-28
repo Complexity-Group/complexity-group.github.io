@@ -10,7 +10,7 @@ The three networks take turns:
 |---|---|---|
 | Complexity Thinking | 52 complexity science terms in three groups, 108 connections | Neurons joined by axons |
 | Social Challenges, Responses, & Interventions | 94 terms on food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability, climate mitigation and grassroots innovations, in three groups, 231 connections | People joined by social ties |
-| Environmental Challenges, Responses, & Interventions | 33 terms on climate change, pollution, biodiversity loss and resource depletion, 71 connections | Animals, plants, fungi and other organisms joined by roots and fungal threads |
+| Environmental Challenges | 33 terms on climate change, pollution, biodiversity loss and resource depletion, 71 connections | Animals, plants, fungi and other organisms joined by roots and fungal threads |
 
 The three share one structure where possible. The first 52 social terms have the same positions and growth order as the 52 complexity terms, and the other 42 are placed among them. The environmental terms start from the positions of the first 33 complexity terms and spread out to fill the page. The matching positions are for design. They do not mean that the terms are equivalent.
 
