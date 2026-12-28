@@ -1,6 +1,6 @@
 # Harness Complexity → Advance Sustainability
 
-**Live page:** https://complexity-group.github.io/home/
+**Live page:** https://complexity-group.github.io/website/
 
 The home page of Complexity Group. It opens with three living networks behind the headline, followed by a list of projects that links to each project's own page.
 
@@ -48,7 +48,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 ## How to cite
 
-Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/home/
+Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/website/
 
 ## Research methods disclosure
 
