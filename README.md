@@ -12,7 +12,7 @@ The network shows Complexity Thinking: 52 complexity science terms in three grou
 - The network stops drawing while it is scrolled out of view. On a touch screen, swipe up or down to scroll and sideways to turn the network.
 - The network appears at full size and still for people whose device is set to reduce motion.
 
-To change the timing, edit `DRIFT`, `TURN`, `SIGNAL`, and `FULL` (seconds to grow) in `app.js`. `BEND` and `REACH` set how much the branches of each neuron move.
+To change the timing, edit `DRIFT`, `TURN`, `SIGNAL`, and `FULL` (seconds to grow) in `app.js`. `BEND` and `REACH` set how much the branches of each neuron move. `REST` is how many seconds a neuron rests after passing a signal on; a higher number makes the network calmer.
 
 The definitions are short introductions, and specialists in different fields may define some terms differently.
 
