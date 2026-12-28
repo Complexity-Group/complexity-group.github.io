@@ -27,7 +27,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | File | What it is |
 |---|---|
 | `index.html` | The page: header and menu, headline, all sections and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations` or `thinking` |
-| `photos/` | The photos in Our Approach and About |
+| `photos/` | The photos in Our Approach and About, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors and connections of the network |
 | `app.js` | Draws the network. It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all three |
