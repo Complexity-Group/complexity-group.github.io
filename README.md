@@ -57,3 +57,5 @@ During the preparation of this page, Complexity Group used Claude (Claude Opus 5
 ## License
 
 GNU General Public License v3.0. See `LICENSE`. The Newsreader and Manrope fonts are under the SIL Open Font License 1.1.
+
+The Complexity Group name and logo (`logo.svg`, `icon.svg` and `icon.png`) are not covered by this license and may not be used without permission.
