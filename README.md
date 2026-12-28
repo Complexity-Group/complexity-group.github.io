@@ -30,8 +30,9 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `photos/` | The photos in Our Approach and About, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors and connections of the network |
 | `app.js` | Draws the network. It uses no outside libraries |
-| `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all three |
+| `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all four |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
+| `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
 | `projects.js` | Filters the projects, and shows a project's description beside the list when someone points at it |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
