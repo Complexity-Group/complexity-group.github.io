@@ -2,17 +2,17 @@
 
 **Live page:** https://complexity-group.github.io/website/
 
-The home page of Complexity Group. It opens with a living network behind the headline, followed by who we are, the global challenges, the projects with links to their own pages, our approach, why complexity matters, about and how to get involved.
+The home page of Complexity Group. It opens with a living network behind the headline, followed by who we are, the global challenges, the projects with links to their own pages, our approach, why complexity matters, about, and how to get involved.
 
 The network shows Complexity Thinking: 52 complexity science terms in three groups with 108 connections, drawn as neurons joined by axons.
 
 - It starts with one term and grows to full size in about 25 seconds.
 - Choose a term in the network or the menu to read its definition and connections. The headline fades while someone explores.
-- Find one of the shortest paths between two terms, zoom, pause or reset. Drag to turn the network.
+- Find one of the shortest paths between two terms, zoom, pause, or reset. Drag to turn the network.
 - The network stops drawing while it is scrolled out of view. On a touch screen, swipe up or down to scroll and sideways to turn the network.
 - The network appears at full size and still for people whose device is set to reduce motion.
 
-To change the timing, edit `DRIFT`, `TURN`, `SIGNAL` and `FULL` (seconds to grow) in `app.js`.
+To change the timing, edit `DRIFT`, `TURN`, `SIGNAL`, and `FULL` (seconds to grow) in `app.js`.
 
 The definitions are short introductions, and specialists in different fields may define some terms differently.
 
@@ -20,15 +20,15 @@ The drawing is a metaphor, and the moving signals are not measurements. The conn
 
 ## Adding a project
 
-Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field and activity. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
+Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field, and activity. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html` | The page: header and menu, headline, all sections and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations` or `thinking` |
+| `index.html` | The page: header and menu, headline, all sections, and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations`, or `thinking` |
 | `photos/` | The photos in Our Approach and About, including the boards |
-| `terms-complexity.js` | The terms, definitions, groups, colors and connections of the network |
+| `terms-complexity.js` | The terms, definitions, groups, colors, and connections of the network |
 | `app.js` | Draws the network. It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all four |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
@@ -36,7 +36,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `projects.js` | Filters the projects, and shows a project's description beside the list when someone points at it |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
-| `styles.css` | Type, colors and layout |
+| `styles.css` | Type, colors, and layout |
 
 ## How to cite
 
@@ -44,7 +44,7 @@ Complexity Group. (2026). *Harness Complexity → Accelerate Sustainability* [In
 
 ## Research methods disclosure
 
-During the preparation of this page, Complexity Group used Claude (Claude Opus 5.6, Anthropic) to assist with choosing the terms and connections, drafting the definitions, designing the page layout and network, and writing the HTML, CSS and JavaScript code. After using this tool, Complexity Group reviewed, edited, and validated all code and outputs and takes full responsibility for the final product.
+During the preparation of this page, Complexity Group used Claude (Claude Opus 5.6, Anthropic) to assist with choosing the terms and connections, drafting the definitions, designing the page layout and network, and writing the HTML, CSS, and JavaScript code. After using this tool, Complexity Group reviewed, edited, and validated all code and outputs and takes full responsibility for the final product.
 
 ## License
 

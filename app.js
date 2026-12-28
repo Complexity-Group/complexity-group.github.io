@@ -124,7 +124,7 @@ function draw(){
   for(const[col,wide]of[[c.color,5.2],['#fffaf0',2.4]]){cx.strokeStyle=col;for(let k=0;k<m;k++){const t=p.t-len*(1-k/m);if(t<0)continue;const a=at(t),b=at(t+len/m);cx.globalAlpha=((k+1)/m)**1.6;cx.lineWidth=wide*a[2]*(.35+.65*(k+1)/m);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}}}
  labels();cx.globalAlpha=1}
 
-// ---- Labels: nearest and chosen first. One that would cover another, the headline or a control is left out.
+// ---- Labels: nearest and chosen first. One that would cover another, the headline, or a control is left out.
 let blocks=[];
 function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll('#tools,#panel:not([hidden])'+(open<.3?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
 function labels(){
