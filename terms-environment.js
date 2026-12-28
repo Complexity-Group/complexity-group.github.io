@@ -3,9 +3,12 @@
 // The last item of a term names its organism, from organisms.js. A term without one is drawn as a leafy plant.
 NETWORKS.push({id:"eco",keepOrder:true,tab:"Environmental Challenges",about:"Terms about climate change, pollution, biodiversity loss and resource depletion, shown as animals, plants and other organisms joined by roots and fungal threads",pair:["fossil","extinction"],
 groups:[
-["climate","Climate Change & Atmospheric Disruption","#b5360f","How the climate and atmosphere are changing and what follows"],
-["pollution","Pollution & Contamination","#3b63d6","How human activity releases harmful substances into air, land and water"],
-["loss","Biodiversity Loss & Resource Depletion","#0f8f72","How the variety of life is shrinking and natural resources are being used up"]],
+["climate","Climate Change & Atmospheric Disruption","#b5360f","How the climate and atmosphere are changing and what follows",
+ "<path d='M9 13.500V5a3 3 0 0 1 6 0v8.500a5 5 0 1 1-6 0z'/><path d='M12 9v8.500'/>"],
+["pollution","Pollution & Contamination","#3b63d6","How human activity releases harmful substances into air, land and water",
+ "<path d='M2.500 21.500V11l6 3.500V11l6 3.500V3h4.500l1.500 18.500z'/><path d='M7 18h.1M11.500 18h.1M16 18h.1'/>"],
+["loss","Biodiversity Loss & Resource Depletion","#0f8f72","How the variety of life is shrinking and natural resources are being used up",
+ "<ellipse cx='12' cy='7' rx='6.500' ry='3.500'/><path d='M5.500 7v9.500L2.500 21h19l-3-4.500V7M12 7h.1M10 14v3.500M14.500 13v3'/>"]],
 terms:[
 ["decline","Species decline","loss","Falling numbers of wild plants and animals.","songbird"],
 ["fragment","Habitat fragmentation","loss","The breaking up of continuous habitat into smaller, separate pieces."],
