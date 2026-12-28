@@ -40,13 +40,13 @@ for(const n of N){n.pts=[[0,0,0]];n.par=[0];n.twig=[0];n.lev=[];n.seg=[];n.spine
  n.seg=n.seg.filter(Boolean).map(g=>({w:g.w/g.c,l:g.l}))}
 // Neurons are alive: every branch bends, reaches out and pulls back slowly at its own pace, and carries its smaller branches along.
 const own=(n,k,q)=>{const v=Math.sin(k*12.9898+n.i*78.233+q*37.719)*43758.5453;return v-Math.floor(v)},BEND=[.024,.042,.07,.1],REACH=[.04,.08,.16,.24];
-for(const n of N){n.e=0;n.live=n.pts.map(p=>[...p]);n.ang=new Float32Array(n.pts.length*3);n.now=new Float32Array(n.lev.length*4);n.beat=n.lev.map((_,k)=>Array.from({length:8},(_,q)=>q<4?3+own(n,k,q)*5:own(n,k,q)*TAU))}
+for(const n of N){n.e=n.rest=0;n.live=n.pts.map(p=>[...p]);n.ang=new Float32Array(n.pts.length*3);n.now=new Float32Array(n.lev.length*4);n.beat=n.lev.map((_,k)=>Array.from({length:8},(_,q)=>q<4?3+own(n,k,q)*5:own(n,k,q)*TAU))}
 function flex(n){const A=n.ang,B=n.now,k1=1+.07*n.e;
  n.beat.forEach((b,k)=>{const l=n.lev[k],w=BEND[l]*(1+.5*n.e);for(let q=0;q<3;q++)B[k*4+q]=w*Math.sin(T*b[q]+b[q+4]);B[k*4+3]=k1*(1+REACH[l]*Math.sin(T*b[3]*.7+b[7]))});
  for(let i=1;i<n.pts.length;i++){const o=n.par[i],k=n.twig[i]*4,p=n.pts[i],f=n.pts[o],L=n.live[o],X=n.live[i],x=p[0]-f[0],y=p[1]-f[1],z=p[2]-f[2],a=A[i*3]=A[o*3]+B[k],b=A[i*3+1]=A[o*3+1]+B[k+1],c=A[i*3+2]=A[o*3+2]+B[k+2],g=B[k+3];
   X[0]=L[0]+(x+b*z-c*y)*g;X[1]=L[1]+(y+c*x-a*z)*g;X[2]=L[2]+(z+a*y-b*x)*g}}
 E.forEach(e=>{const d=add(e.b.p,e.a.p,-1),L=Math.hypot(...d),u=unit(d),m=add(e.a.p,d,.5),o=unit(add(add(m,u,-(m[0]*u[0]+m[1]*u[1]+m[2]*u[2])),rv(),.12)),v=cross(u,o),w=[rnd()*TAU,rnd()*TAU];
- e.o=o;e.v=v;e.ph=[rnd()*TAU,rnd()*TAU];e.L=L;e.end=1-Math.min(.3,.05/L);
+ e.pace=Math.max(.7,Math.min(1.5,.62/L));e.o=o;e.v=v;e.ph=[rnd()*TAU,rnd()*TAU];e.L=L;e.end=1-Math.min(.3,.05/L);
  e.off=Array.from({length:K+1},(_,k)=>{const t=k/K,b=Math.sin(Math.PI*t);return add(o.map(x=>x*L*.13*b),add(o.map(x=>x*Math.sin(t*9+w[0])),v,Math.cos(t*8+w[1])),L*.03*b)});
  // The axon ends in a small spray of twigs with synaptic swellings.
  e.tips=Array.from({length:4+(rnd()*2|0)},()=>{const t=add(rv().map(x=>x*(.022+rnd()*.022)),u,-.03);return[add(t,add(u.map(x=>x*-.05),t),-.5).map((x,q)=>(t[q]+u[q]*-.05)/2+(rnd()-.5)*.014),t]})});
@@ -61,13 +61,14 @@ const busy=N.filter(n=>outs(n).length>2);
 const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,last=0,raf=0,next=.4;
 function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
-// ---- Signals travel along an axon from the first term to the second. A neuron that fires sends signals down all of its axons at once.
-const send=(e,left,fired)=>{if(pulses.length<170&&(e.g1===1||route||sel))pulses.push({e,t:0,left,fired})};
-function fire(n,left,fired=new Set){n.a=1;fired.add(n);outs(n).forEach(e=>send(e,left,fired))}
+// ---- Signals travel along an axon from the first term to the second. A neuron that receives a signal fires at once:
+// it sends signals to several others, down all of its axons and, if it has fewer than two, back along other connections. It then rests for a while, as real neurons do, so that activity moves on instead of piling up.
+const REST=14; // Seconds of rest after firing
+const send=(e,back)=>{if(pulses.length<170&&(e.g1===1||route||sel)&&(!sel||lit.has(e.a)&&lit.has(e.b)))pulses.push({e,t:0,back,to:back?e.a:e.b,v:route?1:e.pace})};
+function fire(n,from){n.a=1;n.rest=sel?5:REST;const o=outs(n);o.forEach(e=>send(e));n.links.filter(e=>e.b===n&&e!==from).sort(()=>Math.random()-.5).slice(0,Math.max(0,2-o.length)).forEach(e=>send(e,true))}
 // For a chosen term, signals also come in from the terms that affect it, so that every connection is active.
-function spread(n,left){const fired=new Set;fire(n,left,fired);n.links.forEach(e=>{if(e.b===n)send(e,0,fired)})}
-// Each neuron fires at most once in a chain, so that a chain ends.
-function arrive(p){const n=p.e.b;n.a=Math.max(n.a,.6);p.e.on=1;if(p.left>0&&!p.fired.has(n))fire(n,p.left-1,p.fired)}
+function spread(n){fire(n);n.links.forEach(e=>{if(e.b===n)send(e)})}
+function arrive(p){const n=p.to;n.a=Math.max(n.a,.6);if(!p.back)p.e.on=1;if(!route&&!(n.rest>0))fire(n,p.e)}
 
 // Lower numbers are slower.
 const DRIFT=.15,TURN=.004,SIGNAL=.2;
@@ -75,9 +76,9 @@ const FLASH=1.3; // How strongly a neuron lights up when a signal reaches it. Lo
 function step(dt){
  T+=dt*DRIFT;age+=dt*(sel||route?9:1); // Growth finishes quickly when someone explores
  if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
- N.forEach(n=>{n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
- pulses=pulses.filter(p=>{p.t+=dt*SIGNAL;if(p.t<1)return true;arrive(p);return false});
- if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel,0);next=6}else if(!route){const S=lit?[...lit].filter(n=>outs(n).length):busy.filter(n=>n.g1===1);if(S.length)fire(S[Math.random()*S.length|0],2)}}
+ N.forEach(n=>{n.rest-=dt;n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
+ pulses.forEach(p=>p.t+=dt*SIGNAL*p.v);const come=pulses.filter(p=>p.t>=1);pulses=pulses.filter(p=>p.t<1);come.forEach(arrive); // The signals that a neuron sends on join the list after it is cleared
+ if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<14){const S=busy.filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
 }
 // The network is stretched to fill the window. Each neuron keeps its natural shape.
 let RX,RY,RN,U,CX,CY,cyw,syw,cp,sp;
@@ -128,7 +129,7 @@ function draw(){
   // Nucleus and nucleolus
   const nx=n.q.x+r*.13*Math.cos(n.ph[7]+T*1.3),ny=n.q.y+r*.13*Math.sin(n.ph[7]+T*1.1);cx.globalAlpha=al*.5;cx.fillStyle=c.pale;cx.beginPath();cx.ellipse(nx,ny,r*.46,r*.4,n.ph[8],0,TAU);cx.fill();cx.globalAlpha=al*.75;cx.fillStyle=c.dark;cx.beginPath();cx.arc(nx+r*.08,ny-r*.05,r*.12,0,TAU);cx.fill()}
  // Signals: a bright stretch of axon with a hot core that fades behind it
- for(const p of pulses){const P=p.e.P,c=G[p.e.a.g];if(!P||p.e.a.f<1||p.e.b.f<1||p.e.g1<1)continue;const at=t=>{const u=Math.max(0,Math.min(.9999,t))*K,k=u|0,v=u-k;return[P[k].x+(P[k+1].x-P[k].x)*v,P[k].y+(P[k+1].y-P[k].y)*v,P[k].s*U]};
+ for(const p of pulses){const P=p.e.P,c=G[p.e.a.g];if(!P||p.e.a.f<1||p.e.b.f<1||p.e.g1<1)continue;const at=t=>{const u=Math.max(0,Math.min(.9999,p.back?1-t:t))*K,k=u|0,v=u-k;return[P[k].x+(P[k+1].x-P[k].x)*v,P[k].y+(P[k+1].y-P[k].y)*v,P[k].s*U]};
   const[x,y,s]=at(p.t),h=24*s,len=.13,m=9;cx.globalAlpha=.9;cx.drawImage(glow[p.e.a.g],x-h,y-h,h*2,h*2);
   for(const[col,wide]of[[c.color,5.2],['#fffaf0',2.4]]){cx.strokeStyle=col;for(let k=0;k<m;k++){const t=p.t-len*(1-k/m);if(t<0)continue;const a=at(t),b=at(t+len/m);cx.globalAlpha=((k+1)/m)**1.6;cx.lineWidth=wide*a[2]*(.35+.65*(k+1)/m);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}}}
  labels();cx.globalAlpha=1}
@@ -174,7 +175,7 @@ function openPanel(kids){const x=btn('×',()=>{clear();cv.focus();kick()});x.cla
 const title=t=>{const h=el('h2',t);h.tabIndex=-1;return h};
 function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);$('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color,G[n.g].icon));const h=title(n.name),ul=el('ul');
  n.links.forEach(k=>{const li=el('li');k.a===n?li.append(el('b',n.name),' '+k.verb+' ',term(k.b,low(k.b))):li.append(term(k.a),' '+k.verb+' ',el('b',low(n)));ul.append(li)});
- openPanel([e,h,el('p',n.def),el('p',n.links.length+' connections','eyebrow'),ul]);if(focus)h.focus();face(n.p);pulses=[];if(!paused){spread(n,2);next=9}kick()}
+ openPanel([e,h,el('p',n.def),el('p',n.links.length+' connections','eyebrow'),ul]);if(focus)h.focus();face(n.p);pulses=[];N.forEach(m=>m.rest=0);if(!paused){spread(n);next=9}kick()}
 let ends=[...NETWORK.pair];
 function paths(focus){clear();const a=by[ends[0]],b=by[ends[1]],prev=new Map([[a,null]]),q=[a];for(const n of q)n.links.forEach(e=>{const o=other(e,n);if(!prev.has(o)){prev.set(o,e);q.push(o)}});
  const way=[];for(let n=b;prev.get(n);n=other(prev.get(n),n))way.unshift(prev.get(n));
@@ -182,7 +183,7 @@ function paths(focus){clear();const a=by[ends[0]],b=by[ends[1]],prev=new Map([[a
  ['From','To'].forEach((t,i)=>{const l=el('label',t),s=el('select');s.id='end'+i;opts(s);s.value=ends[i];s.onchange=()=>{ends[i]=s.value;paths();$('end'+i).focus()};l.append(s);pickers.append(l)});
  const ul=el('ul');way.forEach(e=>{const li=el('li');li.append(term(e.a),' '+e.verb+' ',term(e.b,low(e.b)));ul.append(li)});
  openPanel([h,pickers,el('p',a===b?'Choose two different terms.':'One of the shortest routes, in '+way.length+(way.length>1?' steps':' step')),ul,btn('Try another pair',()=>{do ends=[0,1].map(()=>N[Math.random()*N.length|0].id);while(ends[0]===ends[1]||by[ends[0]].links.some(e=>other(e,by[ends[0]])===by[ends[1]]));paths(true)})]);
- if(focus)h.focus();face(mean(lit));pulses=[];if(!paused)way.forEach((e,i)=>timers.push(setTimeout(()=>{if(route)send(e,0,new Set)},500+i*1000/SIGNAL)));kick()}
+ if(focus)h.focus();face(mean(lit));pulses=[];if(!paused)way.forEach((e,i)=>timers.push(setTimeout(()=>{if(route)send(e)},500+i*1000/SIGNAL)));kick()}
 
 // ---- Drag to turn, choose a neuron, use the keys
 let drag=null;const at=e=>{const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;const d=Math.hypot(n.q.x-x,n.q.y-y)-n.r*n.q.s*U+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
