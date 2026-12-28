@@ -8,7 +8,7 @@ The three networks take turns:
 
 | Network | What it shows | Drawn as |
 |---|---|---|
-| Complexity Thinking | 52 complexity science terms in four groups, 108 connections | Neurons joined by axons |
+| Complexity Thinking | 52 complexity science terms in three groups, 108 connections | Neurons joined by axons |
 | Social Challenges & Responses | 94 terms on food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability, climate mitigation and grassroots innovations, 231 connections | People joined by social ties |
 | Environmental Challenges | 33 terms on biodiversity loss, climate change and ecosystem degradation, 71 connections | Animals, plants, fungi and other organisms joined by roots and fungal threads |
 
