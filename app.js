@@ -71,6 +71,7 @@ function arrive(p){const n=p.e.b;n.a=Math.max(n.a,.6);p.e.on=1;if(p.left>0&&!p.f
 
 // Lower numbers are slower.
 const DRIFT=.15,TURN=.004,SIGNAL=.2;
+const FLASH=1.3; // How strongly a neuron lights up when a signal reaches it. Lower is dimmer.
 function step(dt){
  T+=dt*DRIFT;age+=dt*(sel||route?9:1); // Growth finishes quickly when someone explores
  if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
@@ -108,11 +109,11 @@ function draw(){
   if(n>4){cx.lineCap='butt';cx.setLineDash([34*s,3.5*s]);const m=Math.min(n,K-3);cx.strokeStyle=c.mid;cx.globalAlpha=(on?.75:.34)*z;cx.lineWidth=4.3*s;run(3,m);cx.strokeStyle=c.pale;cx.globalAlpha=(on?1:.8)*z;cx.lineWidth=2.9*s;run(3,m);cx.setLineDash([]);cx.lineCap='round'}
   cx.strokeStyle=c.color;cx.globalAlpha=(on?1:.6)*z;cx.lineWidth=(on?1.3:.85)*s;run(0,n);cx.lineWidth=1.7*s;run(0,Math.min(3,n));cx.lineWidth=3*s;run(0,Math.min(1,n));
   if(n===K){const P=e.P[K];cx.strokeStyle=c.color;cx.globalAlpha=(on?1:.72)*z;cx.lineWidth=.8*s;cx.beginPath();const D=e.tips.map(([m,t])=>[near(e.b,m),near(e.b,t)]);D.forEach(([m,t])=>{cx.moveTo(P.x,P.y);cx.quadraticCurveTo(m.x,m.y,t.x,t.y)});cx.stroke();cx.fillStyle=c.color;cx.beginPath();D.forEach(([,t])=>{const r=(1.5+e.on*2.4)*s;cx.moveTo(t.x+r,t.y);cx.arc(t.x,t.y,r,0,TAU)});cx.fill();
-   if(e.on>.05){const h=20*s;cx.globalAlpha=e.on*.28;cx.drawImage(glow[e.a.g],P.x-h,P.y-h,h*2,h*2)}}}
+   if(e.on>.05){const h=20*s;cx.globalAlpha=e.on*.6;cx.drawImage(glow[e.a.g],P.x-h,P.y-h,h*2,h*2)}}}
  // Neurons, far to near
  const order=[...N].sort((a,b)=>a.q.z-b.q.z);
- for(const n of order){const gs=part(n.g1,0,.45),gd=part(n.g1,.12,1),s=n.q.s,c=G[n.g],r=n.r*s*U*(1+n.e*.08)*gs,al=n.near,hot=(n===hover||n===sel?1:n.e*.3);if(r<=0)continue;
-  const h=r*(4+n.e*1.5);cx.globalAlpha=Math.min(1,.16+hot*.75)*n.f;cx.drawImage(glow[n.g],n.q.x-h,n.q.y-h,h*2,h*2);
+ for(const n of order){const gs=part(n.g1,0,.45),gd=part(n.g1,.12,1),s=n.q.s,c=G[n.g],r=n.r*s*U*(1+n.e*.08)*gs,al=n.near,lit1=Math.min(1,n.e*FLASH),hot=(n===hover||n===sel?1:lit1);if(r<=0)continue;
+  const h=r*(4+lit1*5);cx.globalAlpha=Math.min(1,.16+hot*.75)*n.f;cx.drawImage(glow[n.g],n.q.x-h,n.q.y-h,h*2,h*2);
   const Q=n.live.map((p,i)=>i?near(n,p.map(v=>v*gd)):n.q),edge=[];
   if(gd>0){cx.strokeStyle=c.color;n.seg.forEach((g,k)=>{if(k>7&&(slow>1||n.q.z<-.35||n.f<1))return;cx.globalAlpha=al*(k<3?.96:k<6?.86:k<8?.72:.56);cx.lineWidth=Math.max(.45,r*g.w*1.2);cx.beginPath();g.l.forEach(([a,d])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[d].x,Q[d].y)});cx.stroke()});
    // Dendritic spines, on the nearer cells
@@ -123,7 +124,7 @@ function draw(){
   cx.beginPath();for(let i=0;i<=M;i++){const u=V[i%M],v=V[(i+1)%M],x=(u[0]+v[0])/2,y=(u[1]+v[1])/2;i?cx.quadraticCurveTo(u[0],u[1],x,y):cx.moveTo(x,y)}cx.closePath();
   cx.globalAlpha=Math.max(al,.5*n.f);cx.fillStyle=c.color;cx.fill();const g=cx.createRadialGradient(n.q.x-r*.32,n.q.y-r*.38,r*.05,n.q.x-r*.1,n.q.y-r*.1,r*1.25);g.addColorStop(0,c.pale);g.addColorStop(.45,c.mid);g.addColorStop(1,c.color+'00');cx.globalAlpha*=.8;cx.fillStyle=g;cx.fill();
   // A signal that reaches a neuron brightens it gently
-  if(n.e>.02){cx.globalAlpha=n.e*.18*n.f;cx.fillStyle='#fffaf0';cx.fill()}
+  if(n.e>.02){cx.globalAlpha=lit1*.6*n.f;cx.fillStyle='#fffaf0';cx.fill()}
   // Nucleus and nucleolus
   const nx=n.q.x+r*.13*Math.cos(n.ph[7]+T*1.3),ny=n.q.y+r*.13*Math.sin(n.ph[7]+T*1.1);cx.globalAlpha=al*.5;cx.fillStyle=c.pale;cx.beginPath();cx.ellipse(nx,ny,r*.46,r*.4,n.ph[8],0,TAU);cx.fill();cx.globalAlpha=al*.75;cx.fillStyle=c.dark;cx.beginPath();cx.arc(nx+r*.08,ny-r*.05,r*.12,0,TAU);cx.fill()}
  // Signals: a bright stretch of axon with a hot core that fades behind it
@@ -200,5 +201,5 @@ const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick()};label();
 new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick();else if(avg>27)lighter()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
-window.__net={get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
+window.__net={fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
 })();
