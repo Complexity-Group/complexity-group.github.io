@@ -12,7 +12,7 @@ let G,N,by,E,FAR,busy,KIND,GROUPS,glow={},cur=0;
 // A network is worked out in small steps (each yield is a place to pause), so that the page keeps moving meanwhile.
 function* build(w){
 seed=7;GROUPS=w.groups;KIND=w.id;
-G=Object.fromEntries(GROUPS.map(([id,name,color,about])=>[id,{id,name,color,about,pale:tint(color,.62),mid:tint(color,.25),dark:shade(color,.5),deep:shade(color,.74)}]));
+G=Object.fromEntries(GROUPS.map(([id,name,color,about,icon])=>[id,{id,name,color,about,icon,pale:tint(color,.62),mid:tint(color,.25),dark:shade(color,.5),deep:shade(color,.74)}]));
 N=w.terms.map(([id,name,g,def,org],i)=>({i,id,name,g,def,org,links:[],a:0}));by=Object.fromEntries(N.map(n=>[n.id,n]));
 E=w.links.map(([a,verb,b])=>({a:by[a],b:by[b],verb,on:0}));E.forEach(e=>{e.a.links.push(e);e.b.links.push(e)});
 glow={};GROUPS.forEach(([id,,c])=>{const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c+'aa');g.addColorStop(.3,c+'48');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(0,0,128,128);glow[id]=s});
@@ -294,7 +294,7 @@ function loop(t){
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 
 // ---- Choosing
-const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e},dot=c=>{const i=el('i');i.style.background=c;return i},btn=(x,f)=>{const b=el('button',x);b.type='button';b.onclick=f;return b};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e},dot=(c,icon)=>{const i=el('i');if(icon){i.className='icon';i.style.color=c;i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>'}else i.style.background=c;return i},btn=(x,f)=>{const b=el('button',x);b.type='button';b.onclick=f;return b};
 const low=n=>/^Indigenous/.test(n.name)?n.name:n.name[0].toLowerCase()+n.name.slice(1),term=(n,x)=>btn(x||n.name,()=>pick(n,true));
 function face(p){ty=Math.atan2(-p[0],p[2]);tp=Math.max(-1,Math.min(1,Math.atan2(p[1],Math.hypot(p[0],p[2]))))*.6;vel=0}
 const mean=S=>[0,1,2].map(q=>[...S].reduce((s,n)=>s+n.p[q],0));
@@ -302,7 +302,7 @@ function clear(){sel=route=grp=lit=null;timers.forEach(clearTimeout);timers=[];$
 function marks(){$('groups').classList.toggle('some',!!grp);for(const b of $('groups').children)b.setAttribute('aria-pressed',b.dataset.g===grp);document.body.classList.toggle('explore',!!grp||!$('panel').hidden)}
 function openPanel(kids){const x=btn('×',()=>{clear();cv.focus();kick()});x.className='close';x.setAttribute('aria-label','Close');$('panel').replaceChildren(x,...kids);$('panel').hidden=false;$('panel').scrollTop=0;marks()}
 const title=t=>{const h=el('h2',t);h.tabIndex=-1;return h};
-function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);$('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color));const h=title(n.name),ul=el('ul');
+function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);$('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color,G[n.g].icon));const h=title(n.name),ul=el('ul');
  n.links.forEach(k=>{const li=el('li');k.a===n?li.append(el('b',n.name),' '+k.verb+' ',term(k.b,low(k.b))):li.append(term(k.a),' '+k.verb+' ',el('b',low(n)));ul.append(li)});
  openPanel([e,h,el('p',n.def),el('p',n.links.length+' connections','eyebrow'),ul]);if(focus)h.focus();face(n.p);pulses=[];if(!paused){spread(n,2);next=9}kick()}
 let ends;
@@ -331,7 +331,7 @@ $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
 // ---- Rotating between the networks. It waits while someone explores, drags or has paused.
 const HOLD=45;let held=0,changing=false;
 function show(i){if(avg>27)lighter();ready(NETWORKS[0]);cur=i;const w=NETWORKS[i];ready(w);({G,N,by,E,FAR,busy,glow}=w.net);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
- $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);sorted().forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
+ $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);sorted().forEach(([id,name,c,,icon])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c,icon));$('groups').append(b)});
  $('go').replaceChildren();opts($('go'),'Choose a term');cv.setAttribute('aria-label','Moving network. '+w.about+'. Use the arrow keys to turn it, or choose a term from the menu.');
  [...$('nets').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('panel').hidden=true;sel=route=grp=lit=null;marks()}
 function change(i){if(changing||i===cur){held=0;return}clear();if(still||paused){show(i);if(paused)age=1e3;blocked();kick();return}changing=true;cv.style.opacity=0;setTimeout(()=>{show(i);cv.style.opacity=1;changing=false;blocked();kick()},900)}

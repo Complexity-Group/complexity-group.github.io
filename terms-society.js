@@ -2,9 +2,12 @@
 // The first 52 terms are listed in the same order as the complexity terms and take the same places in the network. The terms after them are placed among these.
 NETWORKS.push({id:"social",keepOrder:true,tab:"Social Challenges, Responses, & Interventions",about:"Terms about food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability, climate mitigation and grassroots innovations, shown as people joined by social ties",pair:["ads","trap"],
 groups:[
-["challenge","Structural & Systemic Challenges","#b5360f","Problems built into how societies and economies work"],
-["community","Community & Grassroots Responses","#0f8f72","What people and communities do for themselves and each other"],
-["policy","Institutional & Policy Interventions","#3b63d6","What governments and other institutions plan, build, fund and regulate"]],
+["challenge","Structural & Systemic Challenges","#b5360f","Problems built into how societies and economies work",
+ "<circle cx='5' cy='6' r='2.700'/><circle cx='19' cy='6' r='2.700'/><circle cx='12' cy='19' r='2.700'/><path d='M6.300 8.500l4.300 8M17.700 8.500l-1.500 2.800M14.800 13.900l-1.400 2.600M7.800 6h2M14.200 6h2'/>"],
+["community","Community & Grassroots Responses","#0f8f72","What people and communities do for themselves and each other",
+ "<path d='M2.500 11.500 12 3l9.500 8.500M5 9.800V21h14V9.800'/><path fill='currentColor' stroke='none' d='M12 18.500c-3-2-4.200-3.400-4.200-5a2.200 2.200 0 0 1 4.200-.9 2.200 2.200 0 0 1 4.200.9c0 1.600-1.200 3-4.200 5z'/>"],
+["policy","Institutional & Policy Interventions","#3b63d6","What governments and other institutions plan, build, fund and regulate",
+ "<path d='M12 3v18M7.500 21h9M5 6.500h14'/><path d='M5 6.500 2 14.500h6zM19 6.500l-3 8h6z'/>"]],
 terms:[
 ["insecure","Food insecurity","challenge","The lack of reliable access to enough safe and nutritious food."],
 ["farmland","Loss of farmland","challenge","The conversion or degradation of land that could grow food."],
