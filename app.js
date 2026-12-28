@@ -9,7 +9,8 @@ const tint=(c,k)=>'#'+[1,3,5].map((i,q)=>Math.round(parseInt(c.slice(i,i+2),16)*
 // The network on show: its groups, terms (N), connections (E) and drawing style (KIND).
 const FULL=26; // Seconds for a network to grow to full size
 let G,N,by,E,FAR,busy,KIND,GROUPS,glow={},cur=0;
-function build(w){
+// A network is worked out in small steps (each yield is a place to pause), so that the page keeps moving meanwhile.
+function* build(w){
 seed=7;GROUPS=w.groups;KIND=w.id;
 G=Object.fromEntries(GROUPS.map(([id,name,color,about])=>[id,{id,name,color,about,pale:tint(color,.62),mid:tint(color,.25),dark:shade(color,.5),deep:shade(color,.74)}]));
 N=w.terms.map(([id,name,g,def,org],i)=>({i,id,name,g,def,org,links:[],a:0}));by=Object.fromEntries(N.map(n=>[n.id,n]));
@@ -20,7 +21,7 @@ glow={};GROUPS.forEach(([id,,c])=>{const s=document.createElement('canvas');s.wi
 {
  const dir=GROUPS.map((g,i)=>{const y=1-2*(i+.5)/GROUPS.length,r=Math.sqrt(1-y*y),t=i*2.4;return[r*Math.cos(t),y*.7,r*Math.sin(t)]});
  N.forEach(n=>{const d=dir[GROUPS.findIndex(g=>g[0]===n.g)];n.p=d.map(v=>v*.6+(rnd()-.5)*.9)});
- for(let k=0;k<500;k++){const t=.05*(1-k/500)+.002,F=N.map(()=>[0,0,0]);
+ for(let k=0;k<500;k++){yield;const t=.05*(1-k/500)+.002,F=N.map(()=>[0,0,0]);
   for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){const a=N[i].p,b=N[j].p,d=a.map((v,q)=>v-b[q]),r2=d[0]**2+d[1]**2+d[2]**2+.002,f=.05/r2;d.forEach((v,q)=>{F[i][q]+=v*f;F[j][q]-=v*f})}
   E.forEach(e=>{const d=e.a.p.map((v,q)=>e.b.p[q]-v),r=Math.hypot(...d),f=1.6*r;d.forEach((v,q)=>{F[e.a.i][q]+=v*f;F[e.b.i][q]-=v*f})});
   N.forEach((n,i)=>{const d=dir[GROUPS.findIndex(g=>g[0]===n.g)];F[i].forEach((v,q)=>{v+=(d[q]*.8-n.p[q])*1.5;n.p[q]+=Math.max(-1,Math.min(1,v))*t})})}
@@ -31,7 +32,7 @@ glow={};GROUPS.forEach(([id,,c])=>{const s=document.createElement('canvas');s.wi
 }
 
 // ---- Neurons. Each term gets a cell body with branching dendrites. Each link is an axon from the first term to the second.
-N.forEach(n=>{n.pts=[[0,0,0]];n.seg=[];n.spines=[];n.arms=[];n.ph=Array.from({length:9},()=>rnd()*TAU);n.sp=Array.from({length:6},()=>.16+rnd()*.2);n.spin=(rnd()-.5)*.16;
+for(const n of N){yield;n.pts=[[0,0,0]];n.seg=[];n.spines=[];n.arms=[];n.ph=Array.from({length:9},()=>rnd()*TAU);n.sp=Array.from({length:6},()=>.16+rnd()*.2);n.spin=(rnd()-.5)*.16;
  // A branch grows in short steps that wander, thins as it goes, and splits.
  const grow=(from,dir,len,lv,wd)=>{let at=from;const m=PIECES[lv];for(let k=0;k<m;k++){dir=unit(add(dir,rv(),.3));n.pts.push(add(n.pts[at],dir,len/m));const w=wd*(1-.42*(k+.5)/m);(n.seg[lv*3+k]=n.seg[lv*3+k]||{w:0,c:0,l:[]}).l.push([at,n.pts.length-1]);const g=n.seg[lv*3+k];g.w+=w;g.c++;
    if(lv>0){const q=n.pts[n.pts.length-1],p=n.pts[at];for(let z=0;z<2;z++){const t=rnd(),b=p.map((v,x)=>v+(q[x]-v)*t);n.spines.push([b,add(b,rv(),.0052+rnd()*.004)])}}
@@ -39,7 +40,8 @@ N.forEach(n=>{n.pts=[[0,0,0]];n.seg=[];n.spines=[];n.arms=[];n.ph=Array.from({le
   if(lv<3){const kids=rnd()<.82?2:1;for(let k=0;k<kids;k++)grow(at,unit(add(dir,rv(),.7)),len*(.62+rnd()*.3),lv+1,wd*(kids>1?.5:.56))}};
  // One long main dendrite and several shorter ones, as in a pyramidal cell.
  const arms=5+Math.min(2,n.links.length>>2),tw=rnd()*TAU;for(let k=0;k<arms;k++){const y=1-2*(k+.5)/arms,r=Math.sqrt(1-y*y),t=tw+k*2.4,big=k===0;grow(0,unit(add([r*Math.cos(t),y,r*Math.sin(t)],rv(),.25)),(.05+rnd()*.022)*(big?1.65:1),0,big?.62:.42)}
- n.seg=n.seg.filter(Boolean).map(g=>({w:g.w/g.c,l:g.l}))});
+ n.seg=n.seg.filter(Boolean).map(g=>({w:g.w/g.c,l:g.l}))}
+yield;
 E.forEach(e=>{const d=add(e.b.p,e.a.p,-1),L=Math.hypot(...d),u=unit(d),m=add(e.a.p,d,.5),o=unit(add(add(m,u,-(m[0]*u[0]+m[1]*u[1]+m[2]*u[2])),rv(),.12)),v=cross(u,o),w=[rnd()*TAU,rnd()*TAU];
  e.o=o;e.v=v;e.ph=[rnd()*TAU,rnd()*TAU];e.L=L;e.end=1-Math.min(.3,.05/L);
  e.off=Array.from({length:K+1},(_,k)=>{const t=k/K,b=Math.sin(Math.PI*t);return add(o.map(x=>x*L*.13*b),add(o.map(x=>x*Math.sin(t*9+w[0])),v,Math.cos(t*8+w[1])),L*.03*b)});
@@ -47,27 +49,36 @@ E.forEach(e=>{const d=add(e.b.p,e.a.p,-1),L=Math.hypot(...d),u=unit(d),m=add(e.a
  e.tips=Array.from({length:4+(rnd()*2|0)},()=>{const t=add(rv().map(x=>x*(.022+rnd()*.022)),u,-.03);return[add(t,add(u.map(x=>x*-.05),t),-.5).map((x,q)=>(t[q]+u[q]*-.05)/2+(rnd()-.5)*.014),t]})});
 // Distant, out-of-focus neurons behind the network.
 FAR=Array.from({length:30},(_,i)=>({n:N[(i*7)%N.length],x:rnd()*1.16-.08,y:rnd()*1.16-.08,k:.5+rnd()*.5,ph:rnd()*TAU,sp:.05+rnd()*.06}));
-if(KIND==='eco')plants();if(KIND==='social')people();
+yield;if(KIND==='eco')plants();if(KIND==='social')people();
 // Growth: the network starts with its most connected term. New terms then join the ones already there, a few seconds apart at first and faster later.
 const first=[...N].sort((a,b)=>b.links.length-a.links.length)[0],order=[first],seen=new Set(order);for(let i=0;order.length<N.length;i++){const n=order[i];if(!n){const m=N.find(x=>!seen.has(x));seen.add(m);order.push(m);continue}n.links.map(e=>other(e,n)).sort(()=>rnd()-.5).forEach(m=>{if(!seen.has(m)){seen.add(m);order.push(m)}})}
 order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
 busy=N.filter(n=>outs(n).length>2);
 // Keep the structure of the first network: terms in the same place in the list take the same position, movement, growth order and paths.
-const A=NETWORKS[0].net;if(A)share(A);
+const A=NETWORKS[0].net;if(A)yield* share(A);
 w.net={G,N,by,E,FAR,busy,glow}}
+// Works on a network for about ms milliseconds, then puts back the network on show. Returns true when it is finished.
+const state=()=>({G,N,by,E,FAR,busy,KIND,GROUPS,glow,seed}),use=s=>{({G,N,by,E,FAR,busy,KIND,GROUPS,glow,seed}=s)};
+function work(job,ms){const shown=state(),t=performance.now();if(job.state)use(job.state);let done;do done=job.steps.next().done;while(!done&&performance.now()-t<ms);job.state=state();use(shown);return done}
+let job=null;const start=w=>({w,steps:build(w)});
+function ready(w){if(w.net)return;work(job&&job.w===w?job:start(w),Infinity)}
+// The other networks are prepared while the first one is on show, so that changing to them does not hold up the page.
+const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:120}):f=>setTimeout(f,30);
+let before=0; // Steps are longer on a computer that already draws slowly, so that the work still finishes in time
+function prepare(){if(!job||job.w.net){const w=NETWORKS.find(w=>!w.net);if(!w){job=null;return}job=start(w)}work(job,Math.max(5,Math.min(40,(performance.now()-before)*.15)));before=performance.now();idle(prepare)}
 
-function share(A){
+function* share(A){
  const C=Math.min(A.N.length,N.length),old=N.slice(0,C),extra=N.slice(C),far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  old.forEach((n,i)=>{const m=A.N[i];n.p=[...m.p];n.sp=m.sp;n.ph=m.ph;n.spin=m.spin;n.t0=m.t0});
  // Extra terms go one by one to the open place that is close to their connections and to their group, then all ease apart a little.
  if(extra.length){const spots=Array.from({length:900},()=>rv().map(v=>v*1.06*Math.cbrt(rnd()))),done=new Set(old),left=new Set(extra);
-  while(left.size){const n=[...left].sort((a,b)=>b.links.filter(e=>done.has(other(e,b))).length-a.links.filter(e=>done.has(other(e,a))).length)[0],pals=n.links.map(e=>other(e,n)).filter(m=>done.has(m)),kin=extra.filter(m=>m.g===n.g&&done.has(m));let best=1e9;
+  while(left.size){yield;const n=[...left].sort((a,b)=>b.links.filter(e=>done.has(other(e,b))).length-a.links.filter(e=>done.has(other(e,a))).length)[0],pals=n.links.map(e=>other(e,n)).filter(m=>done.has(m)),kin=extra.filter(m=>m.g===n.g&&done.has(m));let best=1e9;
    for(const p of spots){let gap=9;for(const m of done)gap=Math.min(gap,far(p,m.p));const v=(pals.reduce((t,m)=>t+far(p,m.p),0)/(pals.length||1))+(kin.length?1.6*kin.reduce((t,m)=>t+far(p,m.p),0)/kin.length:0)+(gap<.27?(.27-gap)*22:0);if(v<best){best=v;n.p=p}}
    done.add(n);left.delete(n);n.t0=Math.min(FULL-4,Math.max(7,Math.min(FULL,...pals.map(m=>m.t0))+2.5)+rnd()*5)}
-  for(let k=0;k<120;k++)for(const n of extra)for(const m of N){if(m===n)continue;const r=far(n.p,m.p)||.01;if(r<.33)n.p=n.p.map((v,q)=>v+(v-m.p[q])/r*(.33-r)*.12)}
+  for(let k=0;k<120;k++){yield;for(const n of extra)for(const m of N){if(m===n)continue;const r=far(n.p,m.p)||.01;if(r<.33)n.p=n.p.map((v,q)=>v+(v-m.p[q])/r*(.33-r)*.12)}}
   extra.forEach(n=>{const r=Math.hypot(...n.p);if(r>1.08)n.p=n.p.map(v=>v*1.08/r)})}
  // With fewer terms, those that remain spread out from the same places to fill the whole page.
- if(N.length<A.N.length){for(let k=0;k<300;k++){const c=[0,1,2].map(q=>mean(N)[q]/N.length);N.forEach(n=>n.p=n.p.map((v,q)=>v-c[q]));const F=N.map(n=>n.p.map(v=>-v*.55));
+ if(N.length<A.N.length){for(let k=0;k<300;k++){yield;const c=[0,1,2].map(q=>mean(N)[q]/N.length);N.forEach(n=>n.p=n.p.map((v,q)=>v-c[q]));const F=N.map(n=>n.p.map(v=>-v*.55));
    for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){const d=add(N[i].p,N[j].p,-1),f=.05/(far(N[i].p,N[j].p)**2+.004);d.forEach((v,q)=>{F[i][q]+=v*f;F[j][q]-=v*f})}
    N.forEach((n,i)=>n.p=n.p.map((v,q)=>v+Math.max(-1,Math.min(1,F[i][q]))*.02))}
   [...N].sort((a,b)=>Math.hypot(...a.p)-Math.hypot(...b.p)).forEach((n,k)=>{const r=Math.hypot(...n.p)||1,want=.3+.7*Math.cbrt((k+1)/N.length);n.p=n.p.map(v=>v/r*want)});
@@ -132,11 +143,11 @@ function drawOrganism(n,r,s,al,gs){const o=ORGANISMS[n.org];if(!o.pics.length)re
  cx.save();cx.translate(n.q.x,n.q.y-size*.1+(o.hover||0)*s*U*2*Math.sin(T*2.2+n.ph[5]));cx.scale(n.dir,1);cx.rotate((o.turn||0)+.035*Math.sin(T*1.6+ph));
  if(o.move==='wings'){const f=1-o.amount*(.5+.5*Math.sin(t));o.axis==='y'?cx.scale(1,f):cx.scale(f,1)}
  // Waving parts are first drawn in narrow strips on a spare canvas, each shifted a little more toward the tip
- let pic=c,pw=w,ph2=h;if((o.move==='tail'||o.move==='hang'||o.move==='stem')&&slow<2){const N=px<90?8:18,m0=Math.ceil(.12*Math.max(c.width,c.height)),q=wave,g=wctx;q.width=c.width+m0*2;q.height=c.height+m0*2;const u=A/k;
+ let pic=c,pw=w,ph2=h,sw=c.width,sh=c.height;if((o.move==='tail'||o.move==='hang'||o.move==='stem')&&slow<2){const N=px<90?8:18,m0=Math.ceil(.12*Math.max(c.width,c.height)),q=wave,g=wctx;sw=c.width+m0*2;sh=c.height+m0*2;if(q.width<sw||q.height<sh){q.width=Math.max(q.width,sw);q.height=Math.max(q.height,sh)}else g.clearRect(0,0,sw+1,sh+1);const u=A/k;
   for(let i=0;i<N;i++){const m=(i+.5)/N;if(o.move==='tail'){const a=Math.floor(i*c.width/N),b=Math.min(c.width,Math.floor((i+1)*c.width/N)),e=(1-m)**2*1.6*u*Math.sin(t+m*3.4);if(b>a)g.drawImage(c,a,0,b-a,c.height,m0+a,m0+e,b-a,c.height)}
    else{const a=Math.floor(i*c.height/N),b=Math.min(c.height,Math.floor((i+1)*c.height/N)),e=(o.move==='hang'?Math.max(0,m-.3)**1.3*1.7:(1-m)**1.5)*u*Math.sin(t+m*(o.move==='hang'?5:2.2));if(b>a)g.drawImage(c,0,a,c.width,b-a,m0+e,m0+a,c.width,b-a)}}
-  pic=q;pw=q.width*k;ph2=q.height*k}
- const put=()=>cx.drawImage(pic,-pw/2,-ph2/2,pw,ph2);
+  pic=q;pw=sw*k;ph2=sh*k}
+ const put=()=>cx.drawImage(pic,0,0,sw,sh,-pw/2,-ph2/2,pw,ph2);
  cx.globalAlpha=Math.max(al,(lit?.99:.86)*n.f);put();if(n.a>.03){cx.globalAlpha*=Math.min(.6,n.a*.6);cx.globalCompositeOperation='soft-light';put()}cx.restore()}
 function drawPlant(n,Q,r,s,al,gd,c){
  cx.strokeStyle=SEA.has(n.org)?c.deep:'#75593b';n.seg.forEach((g,k)=>{if((k>7&&(slow>1||n.f<1))||(n.org&&k>6))return;cx.globalAlpha=al*(k<3?.95:.75);cx.lineWidth=Math.max(.5,r*g.w*.72);cx.beginPath();g.l.forEach(([a,b])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[b].x,Q[b].y)});cx.stroke()});
@@ -269,10 +280,12 @@ let frame=0,inView=true; // Drawing stops while the networks are scrolled out of
 function ease(dt){const k=1-Math.exp(-dt*4);
  if(ty!==null){let d=(ty-yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;yaw+=d*k;pitch+=(tp-pitch)*k;if(Math.abs(d)<.003&&Math.abs(tp-pitch)<.003)ty=null}
  zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
-function loop(t){raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(!paused){step(dt);rotate(dt)}const moving=ease(paused&&still?1:dt);draw();
- // On a slower computer, draw less detail.
+function loop(t){raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(!paused){step(dt);rotate(dt)}const moving=ease(paused&&still?1:dt);
+ // On a slower computer, draw less detail. This comes before drawing, because a change of size clears the canvas.
  if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>27&&slow<2){slow++;avg=16;size()}}
- if(inView&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
+ draw();
+ // size() may already have asked for the next frame. A second request would start a second loop.
+ if(!raf&&inView&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 
 // ---- Choosing
@@ -311,7 +324,7 @@ function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(
 $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
 // ---- Rotating between the networks. It waits while someone explores, drags or has paused.
 const HOLD=45;let held=0,changing=false;
-function show(i){if(!NETWORKS[0].net)build(NETWORKS[0]);cur=i;const w=NETWORKS[i];w.net?({G,N,by,E,FAR,busy,glow}=w.net):build(w);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
+function show(i){ready(NETWORKS[0]);cur=i;const w=NETWORKS[i];ready(w);({G,N,by,E,FAR,busy,glow}=w.net);GROUPS=w.groups;KIND=w.id;ends=[...w.pair];hover=null;pulses=[];next=.6;held=0;age=still?1e3:0;N.forEach(n=>{n.a=0;n.la=0});
  $('groups').replaceChildren();$('groups').classList.toggle('many',GROUPS.length>6);sorted().forEach(([id,name,c])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit))}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c));$('groups').append(b)});
  $('go').replaceChildren();opts($('go'),'Choose a term');cv.setAttribute('aria-label','Moving network. '+w.about+'. Use the arrow keys to turn it, or choose a term from the menu.');
  [...$('nets').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('panel').hidden=true;sel=route=grp=lit=null;marks()}
@@ -322,5 +335,6 @@ const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick()};label();
 addEventListener('organism',()=>kick());new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);show(0);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
+setTimeout(prepare,1500);
 window.__net={get N(){return N},get E(){return E},live:()=>pulses,get cur(){return cur},hurry:()=>{held=HOLD-.5},grow:v=>{age=v},get age(){return age}};
 })();
