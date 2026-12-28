@@ -1,6 +1,6 @@
 # Harness Complexity → Advance Sustainability
 
-**Live page:** https://complexity-group.github.io/home/
+**Live page:** https://complexity-group.github.io/website/
 
 The home page of Complexity Group. It opens with three living networks behind the headline, followed by a list of projects that links to each project's own page.
 
@@ -8,11 +8,11 @@ The three networks take turns:
 
 | Network | What it shows | Drawn as |
 |---|---|---|
-| Complexity Thinking | 52 complexity science terms, 108 connections | Neurons joined by axons |
+| Complexity Thinking | 52 complexity science terms in three groups, 108 connections | Neurons joined by axons |
 | Social Challenges & Responses | 94 terms on food insecurity, poverty, forced migration, overconsumption, inequality, pollution, climate adaptation, sustainability, climate mitigation and grassroots innovations, 231 connections | People joined by social ties |
 | Environmental Challenges | 33 terms on biodiversity loss, climate change and ecosystem degradation, 71 connections | Animals, plants, fungi and other organisms joined by roots and fungal threads |
 
-The three share one structure where possible. The first 52 social terms have the same positions, colors and growth order as the 52 complexity terms, and the other 42 are placed among them. The environmental terms start from the positions of the first 33 complexity terms and spread out to fill the page. The matching positions are for design. They do not mean that the terms are equivalent.
+The three share one structure where possible. The first 52 social terms have the same positions and growth order as the 52 complexity terms, and the other 42 are placed among them. The environmental terms start from the positions of the first 33 complexity terms and spread out to fill the page. The matching positions are for design. They do not mean that the terms are equivalent.
 
 - Each network starts with one term and grows to full size in about 25 seconds. The next network follows after 45 seconds. The rotation waits while someone explores, drags or has paused.
 - Use the buttons at the top to choose a network.
@@ -48,7 +48,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 ## How to cite
 
-Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/home/
+Complexity Group. (2026). *Harness Complexity → Advance Sustainability* [Interactive visualization]. https://complexity-group.github.io/website/
 
 ## Research methods disclosure
 
