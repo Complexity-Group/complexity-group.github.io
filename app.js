@@ -58,14 +58,15 @@ order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
 const busy=N.filter(n=>outs(n).length>2);
 
 // ---- State
-const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,last=0,raf=0,next=.4;
+const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,last=0,raf=0,next=.4;
 function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
 // ---- Signals travel along an axon from the first term to the second. A neuron that receives a signal fires at once:
 // it sends signals to several others, down all of its axons and, if it has fewer than two, back along other connections. It then rests for a while, as real neurons do, so that activity moves on instead of piling up.
 const REST=14; // Seconds of rest after firing
-const send=(e,back)=>{if(pulses.length<170&&(e.g1===1||route||sel)&&(!sel||lit.has(e.a)&&lit.has(e.b)))pulses.push({e,t:0,back,to:back?e.a:e.b,v:route?1:e.pace})};
-function fire(n,from){n.a=1;n.rest=sel?5:REST;const o=outs(n);o.forEach(e=>send(e));n.links.filter(e=>e.b===n&&e!==from).sort(()=>Math.random()-.5).slice(0,Math.max(0,2-o.length)).forEach(e=>send(e,true))}
+const shown=e=>!lit||!!route||lit.has(e.a)&&lit.has(e.b); // Signals stay among the terms on view
+const send=(e,back)=>{if(pulses.length<170&&(e.g1===1||route||sel)&&shown(e))pulses.push({e,t:0,back,to:back?e.a:e.b,v:route?1:e.pace})};
+function fire(n,from){n.a=1;n.rest=sel?5:REST;const o=outs(n).filter(shown);o.forEach(e=>send(e));n.links.filter(e=>e.b===n&&e!==from&&shown(e)).sort(()=>Math.random()-.5).slice(0,Math.max(0,2-o.length)).forEach(e=>send(e,true))}
 // For a chosen term, signals also come in from the terms that affect it, so that every connection is active.
 function spread(n){fire(n);n.links.forEach(e=>{if(e.b===n)send(e)})}
 function arrive(p){const n=p.to;n.a=Math.max(n.a,.6);if(!p.back)p.e.on=1;if(!route&&!(n.rest>0))fire(n,p.e)}
@@ -74,11 +75,11 @@ function arrive(p){const n=p.to;n.a=Math.max(n.a,.6);if(!p.back)p.e.on=1;if(!rou
 const DRIFT=.15,TURN=.004,SIGNAL=.2;
 const FLASH=1.3; // How strongly a neuron lights up when a signal reaches it. Lower is dimmer.
 function step(dt){
- T+=dt*DRIFT;age+=dt*(sel||route?9:1); // Growth finishes quickly when someone explores
+ T+=dt*DRIFT;age+=dt*(sel||route||grp?9:1); // Growth finishes quickly when someone explores
  if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
  N.forEach(n=>{n.rest-=dt;n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
  pulses.forEach(p=>p.t+=dt*SIGNAL*p.v);const come=pulses.filter(p=>p.t>=1);pulses=pulses.filter(p=>p.t<1);come.forEach(arrive); // The signals that a neuron sends on join the list after it is cleared
- if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<14){const S=busy.filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
+ if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<(grp?6:14)){const S=(grp?[...lit].filter(n=>n.links.some(shown)):busy).filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
 }
 // The network is stretched to fill the window. Each neuron keeps its natural shape.
 let RX,RY,RN,U,CX,CY,cyw,syw,cp,sp;
@@ -104,7 +105,7 @@ function draw(){
  // Axons, which bend as their neurons move
  for(const e of E){const on=route?route.has(e):sel?e.a===sel||e.b===sel:!!hover&&(e.a===hover||e.b===hover),c=G[e.a.g],w1=.02*Math.sin(T*.42+e.ph[0]),w2=.02*Math.cos(T*.35+e.ph[1]);
   e.P=e.off.map((o,k)=>{const t=k/K,b=Math.sin(Math.PI*t),y=b*Math.sin(t*7-T*.35+e.ph[1])*.012;return proj([0,1,2].map(q=>e.a.w[q]+(e.b.w[q]-e.a.w[q])*t*e.end+o[q]+e.o[q]*b*(w1+y)+e.v[q]*b*w2))});
-  const ga=part(e.g1,0,1);if(ga<=0)continue;const s=U*(e.a.q.s+e.b.q.s)/2,n=Math.max(1,Math.round(K*ga)),z=on&&lit?1:Math.max(.26,Math.min(1,.62+.4*(e.a.q.z+e.b.q.z)/2))*(!lit?1:.12);
+  const ga=part(e.g1,0,1);if(ga<=0)continue;const s=U*(e.a.q.s+e.b.q.s)/2,n=Math.max(1,Math.round(K*ga)),z=on&&lit?1:Math.max(.26,Math.min(1,.62+.4*(e.a.q.z+e.b.q.z)/2))*(!lit||(grp&&e.a.f===1&&e.b.f===1)?1:.12);
   const run=(i,j)=>{if(j<=i)return;cx.beginPath();cx.moveTo(e.P[i].x,e.P[i].y);for(let k=i+1;k<j;k++)cx.quadraticCurveTo(e.P[k].x,e.P[k].y,(e.P[k].x+e.P[k+1].x)/2,(e.P[k].y+e.P[k+1].y)/2);cx.lineTo(e.P[j].x,e.P[j].y);cx.stroke()};
   // Myelin: long pale sleeves with narrow gaps between them
   if(n>4){cx.lineCap='butt';cx.setLineDash([34*s,3.5*s]);const m=Math.min(n,K-3);cx.strokeStyle=c.mid;cx.globalAlpha=(on?.75:.34)*z;cx.lineWidth=4.3*s;run(3,m);cx.strokeStyle=c.pale;cx.globalAlpha=(on?1:.8)*z;cx.lineWidth=2.9*s;run(3,m);cx.setLineDash([]);cx.lineCap='round'}
@@ -136,7 +137,7 @@ function draw(){
 
 // ---- Labels: nearest and chosen first. One that would cover another, the headline, or a control is left out.
 let blocks=[];
-function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll('#tools,#panel:not([hidden])'+(open<.3?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
+function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll('#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
 function labels(){
  const b=1;if(!(frame++%15))blocked();
  const boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*.8;return[n.q.x-r,n.q.y-r,n.q.x+r,n.q.y+r,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
@@ -169,8 +170,8 @@ const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e
 const low=n=>n.name[0].toLowerCase()+n.name.slice(1),term=(n,x)=>btn(x||n.name,()=>pick(n,true));
 function face(p){ty=Math.atan2(-p[0],p[2]);tp=Math.max(-1,Math.min(1,Math.atan2(p[1],Math.hypot(p[0],p[2]))))*.6;vel=0}
 const mean=S=>[0,1,2].map(q=>[...S].reduce((s,n)=>s+n.p[q],0));
-function clear(){sel=route=lit=null;timers.forEach(clearTimeout);timers=[];$('panel').hidden=true;$('go').value='';marks()}
-function marks(){document.body.classList.toggle('explore',!$('panel').hidden)}
+function clear(){sel=route=grp=lit=null;timers.forEach(clearTimeout);timers=[];$('panel').hidden=true;$('go').value='';marks()}
+function marks(){$('groups').classList.toggle('some',!!grp);for(const b of $('groups').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.g===grp);document.body.classList.toggle('explore',!!grp||!$('panel').hidden)}
 function openPanel(kids){const x=btn('×',()=>{clear();cv.focus();kick()});x.className='close';x.setAttribute('aria-label','Close');$('panel').replaceChildren(x,...kids);$('panel').hidden=false;$('panel').scrollTop=0;marks()}
 const title=t=>{const h=el('h2',t);h.tabIndex=-1;return h};
 function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);$('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color,G[n.g].icon));const h=title(n.name),ul=el('ul');
@@ -192,11 +193,12 @@ cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.cl
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&d.m<=5){const n=at(e);n?pick(n):clear()}kick()});
 cv.addEventListener('pointercancel',()=>{drag=null});cv.addEventListener('pointerleave',()=>{hover=null;kick()});
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){e.preventDefault();ty=null;yaw+=k[0];pitch=Math.max(-.9,Math.min(.9,pitch+k[1]));kick()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){clear();kick()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('panel').hidden||grp)){clear();kick()}});
 
 // ---- Controls
 function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(o)}GROUPS.forEach(([id,name])=>{const g=document.createElement('optgroup');g.label=name;N.filter(n=>n.g===id).sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>{const o=el('option',n.name);o.value=n.id;g.append(o)});s.append(g)})}
 $('go').onchange=e=>{e.target.value?pick(by[e.target.value]):clear();kick()};
+GROUPS.forEach(([id,name,c,,icon])=>{const b=btn(name,()=>{const on=grp===id;clear();if(!on){grp=id;lit=new Set(N.filter(n=>n.g===id));face(mean(lit));pulses=[];next=.6;N.forEach(n=>n.rest=0)}marks();blocked();kick()});b.dataset.g=id;b.prepend(dot(c,icon));$('groups').append(b)});
 opts($('go'),'Choose a term');marks();
 const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>zoomBy(1.2);$('out').onclick=()=>zoomBy(1/1.2);
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
