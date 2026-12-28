@@ -146,3 +146,6 @@ button.pay{grid-column:1/-1;justify-self:start;margin-top:6px}button.pay:hover{c
 @media(max-width:700px){.signup{margin-bottom:84px}.signup form{grid-template-columns:minmax(0,1fr);padding:26px 14px 30px}.signup .wide{grid-column:1}}
 /* Giving has one color: the PayPal button matches Donate in the menu */
 a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
+/* Footer: on wide windows the logo and the description share the left column */
+@media(min-width:1001px){.foot .box{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(256px,1fr);grid-template-rows:auto 1fr auto}.foot .mark{grid-area:1/1;padding:34px 30px 0}.foot .cols{display:contents}.foot .cols>p{grid-area:2/1;padding:20px 30px 36px}.foot .cols>div{grid-row:1/3;border-left:1px solid var(--rule)}.foot .end{grid-area:3/1/4/-1;border-top:1px solid var(--rule)}}
+@media(max-width:1000px){.foot .mark{padding-block:30px 0}.foot .cols{border-top:0}.foot .cols>p{padding-block:18px 30px}}
