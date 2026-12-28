@@ -1,7 +1,7 @@
 // The environmental network. The format is explained in terms-complexity.js.
 // Terms are listed in the same order as the first 33 complexity terms and start from the same places in the network, spread out to fill the page.
 // The last item of a term names its organism, from organisms.js. A term without one is drawn as a leafy plant.
-NETWORKS.push({id:"eco",keepOrder:true,tab:"Environmental Challenges, Responses, & Interventions",about:"Terms about climate change, pollution, biodiversity loss and resource depletion, shown as animals, plants and other organisms joined by roots and fungal threads",pair:["fossil","extinction"],
+NETWORKS.push({id:"eco",keepOrder:true,tab:"Environmental Challenges",about:"Terms about climate change, pollution, biodiversity loss and resource depletion, shown as animals, plants and other organisms joined by roots and fungal threads",pair:["fossil","extinction"],
 groups:[
 ["climate","Climate Change & Atmospheric Disruption","#b5360f","How the climate and atmosphere are changing and what follows"],
 ["pollution","Pollution & Contamination","#3b63d6","How human activity releases harmful substances into air, land and water"],
