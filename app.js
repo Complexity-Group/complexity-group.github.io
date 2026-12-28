@@ -29,15 +29,22 @@ GROUPS.forEach(([id,,c])=>{const s=document.createElement('canvas');s.width=s.he
 }
 
 // ---- Neurons. Each term gets a cell body with branching dendrites. Each link is an axon from the first term to the second.
-for(const n of N){n.pts=[[0,0,0]];n.seg=[];n.spines=[];n.arms=[];n.ph=Array.from({length:9},()=>rnd()*TAU);n.sp=Array.from({length:6},()=>.16+rnd()*.2);n.spin=(rnd()-.5)*.16;
+for(const n of N){n.pts=[[0,0,0]];n.par=[0];n.twig=[0];n.lev=[];n.seg=[];n.spines=[];n.arms=[];n.ph=Array.from({length:9},()=>rnd()*TAU);n.sp=Array.from({length:6},()=>.16+rnd()*.2);n.spin=(rnd()-.5)*.16;
  // A branch grows in short steps that wander, thins as it goes, and splits.
- const grow=(from,dir,len,lv,wd)=>{let at=from;const m=PIECES[lv];for(let k=0;k<m;k++){dir=unit(add(dir,rv(),.3));n.pts.push(add(n.pts[at],dir,len/m));const w=wd*(1-.42*(k+.5)/m);(n.seg[lv*3+k]=n.seg[lv*3+k]||{w:0,c:0,l:[]}).l.push([at,n.pts.length-1]);const g=n.seg[lv*3+k];g.w+=w;g.c++;
-   if(lv>0){const q=n.pts[n.pts.length-1],p=n.pts[at];for(let z=0;z<2;z++){const t=rnd(),b=p.map((v,x)=>v+(q[x]-v)*t);n.spines.push([b,add(b,rv(),.0052+rnd()*.004)])}}
+ const grow=(from,dir,len,lv,wd)=>{const id=n.lev.push(lv)-1;let at=from;const m=PIECES[lv];for(let k=0;k<m;k++){dir=unit(add(dir,rv(),.3));n.pts.push(add(n.pts[at],dir,len/m));n.par.push(at);n.twig.push(id);const w=wd*(1-.42*(k+.5)/m);(n.seg[lv*3+k]=n.seg[lv*3+k]||{w:0,c:0,l:[]}).l.push([at,n.pts.length-1]);const g=n.seg[lv*3+k];g.w+=w;g.c++;
+   if(lv>0){for(let z=0;z<2;z++){const t=rnd();n.spines.push([at,n.pts.length-1,t,add([0,0,0],rv(),.0052+rnd()*.004)])}}
    at=n.pts.length-1;if(from===0&&k===0)n.arms.push(at)}
   if(lv<3){const kids=rnd()<.82?2:1;for(let k=0;k<kids;k++)grow(at,unit(add(dir,rv(),.7)),len*(.62+rnd()*.3),lv+1,wd*(kids>1?.5:.56))}};
  // One long main dendrite and several shorter ones, as in a pyramidal cell.
  const arms=5+Math.min(2,n.links.length>>2),tw=rnd()*TAU;for(let k=0;k<arms;k++){const y=1-2*(k+.5)/arms,r=Math.sqrt(1-y*y),t=tw+k*2.4,big=k===0;grow(0,unit(add([r*Math.cos(t),y,r*Math.sin(t)],rv(),.25)),(.05+rnd()*.022)*(big?1.65:1),0,big?.62:.42)}
  n.seg=n.seg.filter(Boolean).map(g=>({w:g.w/g.c,l:g.l}))}
+// Neurons are alive: every branch bends, reaches out and pulls back slowly at its own pace, and carries its smaller branches along.
+const own=(n,k,q)=>{const v=Math.sin(k*12.9898+n.i*78.233+q*37.719)*43758.5453;return v-Math.floor(v)},BEND=[.024,.042,.07,.1],REACH=[.04,.08,.16,.24];
+for(const n of N){n.e=0;n.live=n.pts.map(p=>[...p]);n.ang=new Float32Array(n.pts.length*3);n.now=new Float32Array(n.lev.length*4);n.beat=n.lev.map((_,k)=>Array.from({length:8},(_,q)=>q<4?3+own(n,k,q)*5:own(n,k,q)*TAU))}
+function flex(n){const A=n.ang,B=n.now,k1=1+.07*n.e;
+ n.beat.forEach((b,k)=>{const l=n.lev[k],w=BEND[l]*(1+.5*n.e);for(let q=0;q<3;q++)B[k*4+q]=w*Math.sin(T*b[q]+b[q+4]);B[k*4+3]=k1*(1+REACH[l]*Math.sin(T*b[3]*.7+b[7]))});
+ for(let i=1;i<n.pts.length;i++){const o=n.par[i],k=n.twig[i]*4,p=n.pts[i],f=n.pts[o],L=n.live[o],X=n.live[i],x=p[0]-f[0],y=p[1]-f[1],z=p[2]-f[2],a=A[i*3]=A[o*3]+B[k],b=A[i*3+1]=A[o*3+1]+B[k+1],c=A[i*3+2]=A[o*3+2]+B[k+2],g=B[k+3];
+  X[0]=L[0]+(x+b*z-c*y)*g;X[1]=L[1]+(y+c*x-a*z)*g;X[2]=L[2]+(z+a*y-b*x)*g}}
 E.forEach(e=>{const d=add(e.b.p,e.a.p,-1),L=Math.hypot(...d),u=unit(d),m=add(e.a.p,d,.5),o=unit(add(add(m,u,-(m[0]*u[0]+m[1]*u[1]+m[2]*u[2])),rv(),.12)),v=cross(u,o),w=[rnd()*TAU,rnd()*TAU];
  e.o=o;e.v=v;e.ph=[rnd()*TAU,rnd()*TAU];e.L=L;e.end=1-Math.min(.3,.05/L);
  e.off=Array.from({length:K+1},(_,k)=>{const t=k/K,b=Math.sin(Math.PI*t);return add(o.map(x=>x*L*.13*b),add(o.map(x=>x*Math.sin(t*9+w[0])),v,Math.cos(t*8+w[1])),L*.03*b)});
@@ -67,7 +74,7 @@ const DRIFT=.15,TURN=.004,SIGNAL=.2;
 function step(dt){
  T+=dt*DRIFT;age+=dt*(sel||route?9:1); // Growth finishes quickly when someone explores
  if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
- N.forEach(n=>n.a*=Math.exp(-dt*1.3));E.forEach(e=>e.on*=Math.exp(-dt*2.5));
+ N.forEach(n=>{n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
  pulses=pulses.filter(p=>{p.t+=dt*SIGNAL;if(p.t<1)return true;arrive(p);return false});
  if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel,0);next=6}else if(!route){const S=lit?[...lit].filter(n=>outs(n).length):busy.filter(n=>n.g1===1);if(S.length)fire(S[Math.random()*S.length|0],2)}}
 }
@@ -82,7 +89,7 @@ function drift(){
  for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){const a=N[i].w,b=N[j].w,d=add(a,b,-1),r=Math.hypot(...d);if(r<.24&&r>1e-4){const f=(.24-r)*.45/r;for(let q=0;q<3;q++){a[q]+=d[q]*f;b[q]-=d[q]*f}}}}
 function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}fx.clearRect(0,0,w,h);fx.lineCap='round';
  for(const f of FAR){const x0=(f.x+.03*Math.sin(T*f.sp+f.ph))*w,y0=(f.y+.03*Math.cos(T*f.sp*.8+f.ph))*h,R=RN*f.k*1.35/k,a=f.ph+T*.03,ca=Math.cos(a),sa=Math.sin(a);fx.strokeStyle=fx.fillStyle=G[f.n.g].color;fx.globalAlpha=.2*b*f.k;
-  f.n.seg.forEach((g,q)=>{if(q>7)return;fx.lineWidth=Math.max(.35,g.w*11*U*f.k/k);fx.beginPath();g.l.forEach(([i,j])=>{const p=f.n.pts[i],o=f.n.pts[j];fx.moveTo(x0+(p[0]*ca+p[2]*sa)*R,y0-p[1]*R);fx.lineTo(x0+(o[0]*ca+o[2]*sa)*R,y0-o[1]*R)});fx.stroke()});fx.beginPath();fx.arc(x0,y0,11*U*f.k/k,0,TAU);fx.fill()}
+  f.n.seg.forEach((g,q)=>{if(q>7)return;fx.lineWidth=Math.max(.35,g.w*11*U*f.k/k);fx.beginPath();g.l.forEach(([i,j])=>{const p=f.n.live[i],o=f.n.live[j];fx.moveTo(x0+(p[0]*ca+p[2]*sa)*R,y0-p[1]*R);fx.lineTo(x0+(o[0]*ca+o[2]*sa)*R,y0-o[1]*R)});fx.stroke()});fx.beginPath();fx.arc(x0,y0,11*U*f.k/k,0,TAU);fx.fill()}
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalAlpha=1;cx.drawImage(fog,0,0,w*k,h*k)}
 
 function draw(){
@@ -90,7 +97,7 @@ function draw(){
  // The network grows in: cell bodies, then dendrites, then axons.
  const part=(g,a,z)=>{const t=Math.max(0,Math.min(1,(g-a)/(z-a)));return 1-(1-t)**3},big=.72+.28*part(age,0,FULL+2);RX*=big;RY*=big;
  N.forEach(n=>n.g1=Math.max(0,Math.min(1,(age-n.t0)/3.4)));E.forEach(e=>e.g1=Math.max(0,Math.min(1,(age-Math.max(e.a.t0,e.b.t0)-.7)/3.2)));
- backdrop(part(age,0,4));drift();cx.lineCap='round';cx.lineJoin='round';
+ N.forEach(flex);backdrop(part(age,0,4));drift();cx.lineCap='round';cx.lineJoin='round';
  N.forEach(n=>{n.q=proj(n.w);n.f=!lit||lit.has(n)?1:.13;n.near=Math.max(.3,Math.min(1,.7+.4*n.q.z))*n.f});
  // Axons, which bend as their neurons move
  for(const e of E){const on=route?route.has(e):sel?e.a===sel||e.b===sel:!!hover&&(e.a===hover||e.b===hover),c=G[e.a.g],w1=.02*Math.sin(T*.42+e.ph[0]),w2=.02*Math.cos(T*.35+e.ph[1]);
@@ -106,18 +113,18 @@ function draw(){
  const order=[...N].sort((a,b)=>a.q.z-b.q.z);
  for(const n of order){const gs=part(n.g1,0,.45),gd=part(n.g1,.12,1),s=n.q.s,c=G[n.g],r=n.r*s*U*(1+n.a*.08)*gs,al=n.near,hot=(n===hover||n===sel?1:n.a);if(r<=0)continue;
   const h=r*(4+n.a*5);cx.globalAlpha=Math.min(1,.16+hot*.75)*n.f;cx.drawImage(glow[n.g],n.q.x-h,n.q.y-h,h*2,h*2);
-  const Q=n.pts.map((p,i)=>i?near(n,p.map(v=>v*gd)):n.q),edge=[];
+  const Q=n.live.map((p,i)=>i?near(n,p.map(v=>v*gd)):n.q),edge=[];
   if(gd>0){cx.strokeStyle=c.color;n.seg.forEach((g,k)=>{if(k>7&&(slow>1||n.q.z<-.35||n.f<1))return;cx.globalAlpha=al*(k<3?.96:k<6?.86:k<8?.72:.56);cx.lineWidth=Math.max(.45,r*g.w*1.2);cx.beginPath();g.l.forEach(([a,d])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[d].x,Q[d].y)});cx.stroke()});
    // Dendritic spines, on the nearer cells
-   if(n.q.z>-.25&&W>600&&slow<1&&n.f===1){cx.globalAlpha=al*.6;cx.lineWidth=.75*s*U;cx.beginPath();n.spines.forEach(([a,b])=>{const p=near(n,a),q=near(n,b);cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)});cx.stroke()}
+   if(n.q.z>-.25&&W>600&&slow<1&&n.f===1){cx.globalAlpha=al*.6;cx.lineWidth=.75*s*U;cx.beginPath();n.spines.forEach(([i,j,t,o])=>{const f=n.live[i],b=f.map((v,x)=>v+(n.live[j][x]-v)*t),p=near(n,b),q=near(n,add(b,o));cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)});cx.stroke()}
    n.arms.forEach((a,k)=>{const x=Q[a].x-n.q.x,y=Q[a].y-n.q.y;edge.push([Math.atan2(y,x),Math.min(1.25,Math.hypot(x,y)/(r*1.5))*(k?.55:.85)])})}
   // The cell body swells toward each dendrite
-  const M=30,V=[];for(let i=0;i<M;i++){const t=i/M*TAU;let q=.84+.05*Math.sin(t*3+n.ph[7])+.04*Math.sin(t*5+n.ph[8]);for(const[g,l]of edge){let d=Math.abs(t-g)%TAU;if(d>Math.PI)d=TAU-d;q+=l*Math.exp(-d*d*11)}q=Math.min(q,2);V.push([n.q.x+r*q*Math.cos(t),n.q.y+r*q*Math.sin(t)])}
+  const M=30,V=[];for(let i=0;i<M;i++){const t=i/M*TAU;let q=.84+.03*Math.sin(T*3.1+n.ph[6])+.065*Math.sin(t*3+n.ph[7]+T*1.9)+.045*Math.sin(t*5+n.ph[8]-T*2.3);for(const[g,l]of edge){let d=Math.abs(t-g)%TAU;if(d>Math.PI)d=TAU-d;q+=l*Math.exp(-d*d*11)}q=Math.min(q,2);V.push([n.q.x+r*q*Math.cos(t),n.q.y+r*q*Math.sin(t)])}
   cx.beginPath();for(let i=0;i<=M;i++){const u=V[i%M],v=V[(i+1)%M],x=(u[0]+v[0])/2,y=(u[1]+v[1])/2;i?cx.quadraticCurveTo(u[0],u[1],x,y):cx.moveTo(x,y)}cx.closePath();
   cx.globalAlpha=Math.max(al,.5*n.f);cx.fillStyle=c.color;cx.fill();const g=cx.createRadialGradient(n.q.x-r*.32,n.q.y-r*.38,r*.05,n.q.x-r*.1,n.q.y-r*.1,r*1.25);g.addColorStop(0,c.pale);g.addColorStop(.45,c.mid);g.addColorStop(1,c.color+'00');cx.globalAlpha*=.8;cx.fillStyle=g;cx.fill();
   if(n.a>.02){cx.globalAlpha=Math.min(1,n.a)*.6*n.f;cx.fillStyle='#fffaf0';cx.fill()}
   // Nucleus and nucleolus
-  const nx=n.q.x+r*.1*Math.cos(n.ph[7]),ny=n.q.y+r*.1*Math.sin(n.ph[7]);cx.globalAlpha=al*.5;cx.fillStyle=c.pale;cx.beginPath();cx.ellipse(nx,ny,r*.46,r*.4,n.ph[8],0,TAU);cx.fill();cx.globalAlpha=al*.75;cx.fillStyle=c.dark;cx.beginPath();cx.arc(nx+r*.08,ny-r*.05,r*.12,0,TAU);cx.fill()}
+  const nx=n.q.x+r*.13*Math.cos(n.ph[7]+T*1.3),ny=n.q.y+r*.13*Math.sin(n.ph[7]+T*1.1);cx.globalAlpha=al*.5;cx.fillStyle=c.pale;cx.beginPath();cx.ellipse(nx,ny,r*.46,r*.4,n.ph[8],0,TAU);cx.fill();cx.globalAlpha=al*.75;cx.fillStyle=c.dark;cx.beginPath();cx.arc(nx+r*.08,ny-r*.05,r*.12,0,TAU);cx.fill()}
  // Signals: a bright stretch of axon with a hot core that fades behind it
  for(const p of pulses){const P=p.e.P,c=G[p.e.a.g];if(!P||p.e.a.f<1||p.e.b.f<1||p.e.g1<1)continue;const at=t=>{const u=Math.max(0,Math.min(.9999,t))*K,k=u|0,v=u-k;return[P[k].x+(P[k+1].x-P[k].x)*v,P[k].y+(P[k+1].y-P[k].y)*v,P[k].s*U]};
   const[x,y,s]=at(p.t),h=24*s,len=.13,m=9;cx.globalAlpha=.9;cx.drawImage(glow[p.e.a.g],x-h,y-h,h*2,h*2);
