@@ -254,7 +254,7 @@ function draw(){
 
 // ---- Labels: nearest and chosen first. One that would cover another, the headline or a control is left out.
 let blocks=[];
-function blocked(){blocks=[...document.querySelectorAll('#nets,#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-6,b.top-4,b.right+6,b.bottom+4]})}
+function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll('#nets,#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
 function labels(){
  const b=1;if(!(frame++%15))blocked();
  const boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*(n.org?2.1*SIZE[n.org]:.8),v=KIND==='social'?r*4.2:r;return[n.q.x-r,n.q.y-v,n.q.x+r,n.q.y+v,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
@@ -265,14 +265,14 @@ function labels(){
   for(const k of tryAt){const[x,y]=spots[k],B=[x-3,y-h,x+w+3,y+h];if(B[0]<4||B[2]>W-4||B[1]<4||B[3]>H-4||boxes.some(o=>hit(B,o))||body.some(o=>o[4]!==n&&hit(B,o)))continue;ok=[x,y];n.side=k;boxes.push(B);break}
   n.shown=!!ok;n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.18;if(!ok)continue;
   cx.globalAlpha=b*(paused?1:n.la)*(big||lit?1:Math.max(.66,Math.min(1,.86+.4*n.q.z)));cx.lineWidth=5;cx.strokeStyle='rgba(235,232,225,.9)';cx.strokeText(n.name,...ok);cx.fillStyle='#22211d';cx.fillText(n.name,...ok)}}
-let frame=0;
+let frame=0,inView=true; // Drawing stops while the networks are scrolled out of view
 function ease(dt){const k=1-Math.exp(-dt*4);
  if(ty!==null){let d=(ty-yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;yaw+=d*k;pitch+=(tp-pitch)*k;if(Math.abs(d)<.003&&Math.abs(tp-pitch)<.003)ty=null}
  zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
 function loop(t){raf=0;const raw=t-last,dt=Math.min(.05,raw/1000||.016);last=t;if(!paused){step(dt);rotate(dt)}const moving=ease(paused&&still?1:dt);draw();
  // On a slower computer, draw less detail.
  if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>27&&slow<2){slow++;avg=16;size()}}
- if(!paused||moving||drag)raf=requestAnimationFrame(loop)}
+ if(inView&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 
 // ---- Choosing
@@ -297,7 +297,7 @@ function paths(focus){clear();const a=by[ends[0]],b=by[ends[1]],prev=new Map([[a
  if(focus)h.focus();face(mean(lit));pulses=[];if(!paused)way.forEach((e,i)=>timers.push(setTimeout(()=>{if(route)send(e,0,new Set)},500+i*1000/SIGNAL)));kick()}
 
 // ---- Drag to turn, choose a neuron, use the keys
-let drag=null;const at=e=>{let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;const d=Math.hypot(n.q.x-e.clientX,n.q.y-e.clientY)-n.r*n.q.s*U*(n.org?2.4:KIND==='social'?1.7:1)+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
+let drag=null;const at=e=>{const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;const d=Math.hypot(n.q.x-x,n.q.y-y)-n.r*n.q.s*U*(n.org?2.4:KIND==='social'?1.7:1)+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
 cv.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,m:0};vel=0;ty=null;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.m>5){vel=dx*.003;yaw+=vel;pitch=Math.max(-.9,Math.min(.9,pitch-dy*.003))}}else if(e.pointerType!=='touch'){hover=at(e);cv.classList.toggle('hit',!!hover)}kick()});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&d.m<=5){const n=at(e);n?pick(n):clear()}kick()});
@@ -321,6 +321,6 @@ function rotate(dt){if(!sel&&!route&&!grp&&!drag&&!changing&&document.activeElem
 const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>zoomBy(1.2);$('out').onclick=()=>zoomBy(1/1.2);
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick()};label();
-addEventListener('organism',()=>kick());new ResizeObserver(()=>{size();blocked()}).observe(cv);show(0);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
+addEventListener('organism',()=>kick());new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);show(0);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
 window.__net={get N(){return N},get E(){return E},live:()=>pulses,get cur(){return cur},hurry:()=>{held=HOLD-.5},grow:v=>{age=v},get age(){return age}};
 })();
