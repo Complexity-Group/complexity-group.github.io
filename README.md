@@ -29,7 +29,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `index.html` | The page: header and menu, headline, all sections, and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations`, or `thinking` |
 | `photos/` | The photos in About and Our Approach, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors, and connections of the network |
-| `app.js` | Draws the network. It uses no outside libraries |
+| `app.js` | Draws the opening network and the small one beside "What is complexity?" (its terms and their places are at the end of the file). It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all five |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
