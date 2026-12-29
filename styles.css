@@ -59,7 +59,7 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 .table h3{margin:0;font-weight:400;font-size:1.55rem;line-height:1.2;letter-spacing:-.015em}.table h3 a{color:inherit;text-decoration:none}.table h3 a::after{content:"";position:absolute;inset:0}
 .table h3 a:focus-visible{outline:0}.table h3 a:focus-visible::after{outline:3px solid var(--focus);outline-offset:-4px}.table li:has(a):hover h3{color:var(--new)}
 .table li p{margin:8px 0 0;font-size:1.06rem;line-height:1.45;color:var(--ink2)}
-.side{grid-column:2;grid-row:1/3;border-left:1px solid var(--rule);padding:18px 28px}#preview{position:sticky;top:calc(var(--top) + 20px)}#preview p{margin:0;font-size:1.1rem;line-height:1.45;color:var(--ink2)}#preview .hint{font-style:italic}#preview .name{margin-bottom:12px;font-size:1.55rem;line-height:1.2;letter-spacing:-.015em;color:var(--ink)}
+.side{grid-column:2;grid-row:1/3;border-left:1px solid var(--rule);padding:18px 28px}#preview{position:sticky;top:calc(var(--top) + 20px)}#preview p{margin:0;font-size:1.1rem;line-height:1.45;color:var(--ink2)}#preview .hint{margin-top:12px;font-style:italic}#preview .name{margin-bottom:12px;font-size:1.55rem;line-height:1.2;letter-spacing:-.015em;color:var(--ink)}
 /* With a preview beside the list, descriptions stay available to screen readers only */
 @media(min-width:1001px){.table li p{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:1000px){.side{display:none}.table{grid-template-columns:minmax(0,1fr)}}
@@ -156,7 +156,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 .cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cells.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cells+.cells{border-top:1px solid var(--rule)}.cells>div{padding:var(--pad) 30px}.cells>div+div{border-left:1px solid var(--rule)}
 .cells h3,#challenges .card h3{margin:0 0 12px;font-weight:400;font-size:1.72rem;line-height:1.18;letter-spacing:-.018em;text-wrap:balance}.cells p{margin:0;font-size:1.06rem;line-height:1.5;color:var(--ink2);text-wrap:pretty}.cells p+p{margin-top:14px}
 .cells .photo{padding:30px}.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.cells.board h3{margin-bottom:20px}
-.cells>.stack{padding:0}.stack>div{padding:var(--pad) 30px}.stack>div+div{border-top:1px solid var(--rule)}.cells>.figure{padding:0;display:grid;grid-template-rows:auto 1fr;min-height:500px}.stage{position:relative;overflow:hidden}.stage canvas{pointer-events:none;cursor:default;opacity:0;transition:opacity .6s}.stage canvas.on{opacity:1;pointer-events:auto}
+.cells>.stack{padding:0}.stack>div{padding:var(--pad) 30px}.stack>div+div{border-top:1px solid var(--rule)}.cells>.figure{padding:0;display:grid;grid-template-rows:auto 1fr auto;min-height:500px}.stage{position:relative;overflow:hidden}.stage canvas{pointer-events:none;cursor:default;opacity:0;transition:opacity .6s}.stage canvas.on{opacity:1;pointer-events:auto}
 /* The definition of a chosen term, under the category's name */
 .told{position:absolute;z-index:1;inset:0 0 auto;padding:8px 30px 26px 26px;background:linear-gradient(var(--page) 78%,transparent)}.told[hidden]{display:none}.told b{font:600 1.02rem/1.3 var(--sans)}.told p{margin:4px 0 0;max-width:46ch;font-size:1.06rem;line-height:1.45;color:var(--ink2)}.told button{width:40px;height:40px;margin:-10px 0 -10px 2px;border:0;background:none;color:var(--ink2);font:400 1.3rem/1 var(--sans);vertical-align:middle;cursor:pointer}
 .turns{display:flex;align-items:center;gap:4px;padding:18px 18px 0;min-height:58px}.turns button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer}.turns svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.turns span{white-space:nowrap}@media(max-width:480px){.turns{gap:0;padding-inline:10px}.turns button{padding:0 7px;font-size:13px}}.turns [hidden]{display:none}
@@ -170,3 +170,8 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 #challenges .card h3{text-wrap:wrap}
 /* The footer is a little darker than the page */
 .foot{background:#e3dfd4}
+.figure .hint{margin:0;padding:10px 30px 18px 26px;font-style:italic;font-size:1.06rem;line-height:1.4;color:var(--ink2)}.figure .hint[hidden]{display:none}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,var(--page));pointer-events:none}@media(max-width:480px){.figure .hint{padding-inline:17px}}
+/* Get involved has three choices */
+@media(min-width:1001px){.pair.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.pair.three{grid-template-columns:minmax(0,1fr)}.pair.three>div+div{border-left:0;border-top:1px solid var(--rule)}}
