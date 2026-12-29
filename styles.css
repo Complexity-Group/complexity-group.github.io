@@ -159,7 +159,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 .cells>.stack{padding:0}.stack>div{padding:var(--pad) 30px}.stack>div+div{border-top:1px solid var(--rule)}.cells>.figure{padding:0;display:grid;grid-template-rows:auto 1fr auto;min-height:500px}.stage{position:relative;overflow:hidden}.stage canvas{pointer-events:none;cursor:default;opacity:0;transition:opacity .6s}.stage canvas.on{opacity:1;pointer-events:auto}
 /* The definition of a chosen term, under the category's name */
 .told{position:absolute;z-index:1;inset:0 0 auto;padding:8px 30px 26px 26px;background:linear-gradient(var(--page) 78%,transparent)}.told[hidden]{display:none}.told b{font:600 1.02rem/1.3 var(--sans)}.told p{margin:4px 0 0;max-width:46ch;font-size:1.06rem;line-height:1.45;color:var(--ink2)}.told button{width:40px;height:40px;margin:-10px 0 -10px 2px;border:0;background:none;color:var(--ink2);font:400 1.3rem/1 var(--sans);vertical-align:middle;cursor:pointer}
-.turns{display:flex;align-items:center;gap:4px;padding:18px 18px 0;min-height:58px}.turns button{white-space:nowrap;min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink);font:600 13.5px var(--sans);cursor:pointer}@media(max-width:480px){.turns{gap:0;padding-inline:10px}.turns button{padding:0 7px;font-size:13px}}.turns [hidden]{display:none}
+.turns{display:flex;align-items:center;gap:2px;padding:18px 18px 0;min-height:58px}.turns button{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;border:0;background:none;color:var(--ink);font:600 13.5px var(--sans);white-space:nowrap;cursor:pointer}.turns svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.6;transition:stroke .3s,opacity .3s}.turns [aria-pressed=true] svg,.turns button:hover svg{stroke:var(--c);opacity:1}.turns [aria-pressed=false] span{display:none}@media(max-width:480px){.turns{gap:0;padding-inline:10px}.turns button{padding:0 7px;font-size:13px}}
 #challenges .card h3{margin:12px 0 28px}
 @media(max-width:1000px){.cells.three{grid-template-columns:minmax(0,1fr)}.cells.three>div+div{border-left:0;border-top:1px solid var(--rule)}#challenges .card h3{margin-bottom:12px}}
 @media(max-width:860px){.cells{grid-template-columns:minmax(0,1fr)}.cells>div+div{border-left:0;border-top:1px solid var(--rule)}}
@@ -170,11 +170,9 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 #challenges .card h3{text-wrap:wrap}
 /* The footer is a little darker than the page */
 .foot{background:#e3dfd4}
-.under{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 19px 10px 26px}.under[hidden]{display:none}.figure .hint{margin:0;font-style:italic;font-size:1.06rem;line-height:1.4;color:var(--ink2)}
-/* One icon for each small network; the one on view has its color */
-.picks{display:flex;flex:none}.picks button{width:36px;height:40px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--ink2);opacity:.6;cursor:pointer;transition:color .3s,opacity .3s}.picks svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.picks [aria-pressed=true],.picks button:hover{color:var(--c);opacity:1}
+.figure .hint{margin:0;padding:10px 30px 18px 26px;font-style:italic;font-size:1.06rem;line-height:1.4;color:var(--ink2)}
 
-.stage::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,var(--page));pointer-events:none}@media(max-width:480px){.under{padding:4px 6px 10px 17px}}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,var(--page));pointer-events:none}@media(max-width:480px){.figure .hint{padding-inline:17px}}
 /* Get involved has three choices */
 @media(min-width:1001px){.pair.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.pair.three{grid-template-columns:minmax(0,1fr)}.pair.three>div+div{border-left:0;border-top:1px solid var(--rule)}}
