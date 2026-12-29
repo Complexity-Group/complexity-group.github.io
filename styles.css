@@ -170,8 +170,11 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 #challenges .card h3{text-wrap:wrap}
 /* The footer is a little darker than the page */
 .foot{background:#e3dfd4}
-.figure .hint{margin:0;padding:10px 30px 18px 26px;font-style:italic;font-size:1.06rem;line-height:1.4;color:var(--ink2)}.figure .hint[hidden]{display:none}
-.stage::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,var(--page));pointer-events:none}@media(max-width:480px){.figure .hint{padding-inline:17px}}
+.under{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 19px 10px 26px}.under[hidden]{display:none}.figure .hint{margin:0;font-style:italic;font-size:1.06rem;line-height:1.4;color:var(--ink2)}
+/* One dot for each small network */
+.dots{display:flex;flex:none}.dots button{width:32px;height:40px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.dots button::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;opacity:.6;transition:background .3s,opacity .3s}.dots [aria-pressed=true]::before{background:currentColor}.dots [aria-pressed=true]::before,.dots button:hover::before{opacity:1}
+
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:36px;background:linear-gradient(transparent,var(--page));pointer-events:none}@media(max-width:480px){.under{padding:4px 6px 10px 17px}}
 /* Get involved has three choices */
 @media(min-width:1001px){.pair.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.pair.three{grid-template-columns:minmax(0,1fr)}.pair.three>div+div{border-left:0;border-top:1px solid var(--rule)}}
