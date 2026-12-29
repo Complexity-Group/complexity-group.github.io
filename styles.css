@@ -182,3 +182,5 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 .story-lead h1{font-size:clamp(2.2rem,4.2vw,3.7rem);text-wrap:balance;max-width:14em}.story{margin-bottom:var(--gap)}.story .left{padding:0}.story .right{padding:var(--pad) 30px}.story .right p{margin:0;max-width:40em;font-size:1.12rem;line-height:1.55;color:var(--ink2);text-wrap:pretty}.story .right p+p{margin-top:16px}.story .right a{color:var(--ink)}.story .right .back{margin-top:28px}
 @media(max-width:700px){.story .right{padding-inline:14px}}
 .story dl>div:first-child{border-top:0}.story dd a{color:inherit;text-underline-offset:3px}
+/* Privacy page */
+.story .right h2{margin:0 0 10px;font-size:1.72rem;line-height:1.18;letter-spacing:-.018em}.story .right h2+p{margin:0 0 34px}#analytics-choice{margin:0 0 40px}#analytics-choice .pay{margin-top:16px}.end .ein[href]{margin-left:12px;text-decoration:underline;text-underline-offset:3px}
