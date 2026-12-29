@@ -228,7 +228,7 @@ network(NETWORK);
  dynamics:{feedback:[[-0.1,0.03,0.1],3],reinforcing:[[0.6,0.12,-0.3],2],balancing:[[-0.28,0.55,0.25],2],nonlinearity:[[0.07,-0.51,0],3],tipping:[[0.54,-0.55,-0.15],2],transformation:[[1,-0.57,0.35],3],emergence:[[0.32,1,0.1],1],selforg:[[0.18,0.47,-0.3],0],learning:[[-0.4,-0.43,0.25],2],adaptation:[[-0.3,-1,0],2],delay:[[-0.6,0.1,-0.15],1],unintended:[[-1,0.38,0.35],3]},
  analysis:{systemsthinking:[[-0.69,0.43,0.1],2],mental:[[0.01,0.62,-0.3],3],leverage:[[-1,0.87,0.25],0],causes:[[0.35,1,0],3],wicked:[[0.8,0.41,-0.15],2],perspectives:[[0.37,0.28,0.35],1],scenario:[[-0.1,0.08,0.1],3],uncertainty:[[0.24,-0.29,-0.3],3],simulation:[[-0.35,-0.4,0.25],1],interdisc:[[1,-0.11,0],3],multimethod:[[0.63,-0.54,-0.15],3],netanalysis:[[0.35,-1,0.35],3]}};
 const box=document.getElementById('trio');if(box)new IntersectionObserver((s,w)=>{if(!s.some(x=>x.isIntersecting))return;w.disconnect();
- const stage=box.querySelector('.stage'),bar=box.querySelector('.turns'),nets=[],card=box.querySelector('.told');let now=-1;
+ box.querySelector('.hint').hidden=false;const stage=box.querySelector('.stage'),bar=box.querySelector('.turns'),nets=[],card=box.querySelector('.told');let now=-1;
  const pick=n=>{card.hidden=!n;if(!n)return;card.querySelector('b').textContent=n.name;card.querySelector('p').textContent=n.def;return card.offsetHeight};
  card.querySelector('button').onclick=()=>{nets[now].net.clear();nets[now].canvas.focus({preventScroll:true})};
  const go=i=>{if(i===now)return;const old=nets[now];now=i;if(old){old.net.clear();old.canvas.classList.remove('on');setTimeout(()=>{if(nets[now]!==old)old.net.show(false)},700)}

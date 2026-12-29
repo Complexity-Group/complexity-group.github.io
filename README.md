@@ -34,7 +34,8 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
 | `newsletter/thank-you/index.html` | Shown after a signup, once its address is set as the thank-you page in Mailchimp |
-| `projects.js` | Filters the projects, and shows a project's description beside the list when someone points at it |
+| `share.jpg` | The picture shown when someone shares a link to the site. The pages name its full address, so change that if the site moves |
+| `projects.js` | Filters the projects, and shows a project's description beside the list: the first project's, until someone points at another |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
 | `styles.css` | Type, colors, and layout |
