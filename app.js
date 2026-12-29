@@ -1,6 +1,9 @@
-// Draws the network from terms-complexity.js. No libraries.
-(()=>{
-const $=i=>document.getElementById(i),TAU=Math.PI*2,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Draws the networks from terms-complexity.js. No libraries.
+// The full network opens the page. A small one (o.small) shows only the terms listed there, at fixed places and without controls. It calls o.done when its time is up, and o.pick when someone chooses a term.
+function network(NETWORK,o={}){
+const small=o.small,spare={},$=i=>!small?document.getElementById(i):i==='net'?o.canvas:spare[i]||(spare[i]=Object.assign(document.createElement(i==='go'?'select':'div'),{hidden:true}));
+if(small)NETWORK={...NETWORK,terms:NETWORK.terms.filter(t=>small[t[0]]),links:NETWORK.links.filter(l=>small[l[0]]&&small[l[2]])};
+const TAU=Math.PI*2,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const other=(e,n)=>e.a===n?e.b:e.a,outs=n=>n.links.filter(e=>e.a===n);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],unit=v=>{const r=Math.hypot(...v)||1;return v.map(x=>x/r)},rv=()=>unit([rnd()-.5,rnd()-.5,rnd()-.5]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -28,6 +31,8 @@ GROUPS.forEach(([id,,c])=>{const s=document.createElement('canvas');s.width=s.he
  N.forEach(n=>{n.ph=[rnd()*TAU,rnd()*TAU,rnd()*TAU];n.r=4.6+Math.sqrt(n.links.length)*1.5});
 }
 
+if(small)N.forEach(n=>{[n.p,n.side]=small[n.id]});
+
 // ---- Neurons. Each term gets a cell body with branching dendrites. Each link is an axon from the first term to the second.
 for(const n of N){n.pts=[[0,0,0]];n.par=[0];n.twig=[0];n.lev=[];n.seg=[];n.spines=[];n.arms=[];n.ph=Array.from({length:9},()=>rnd()*TAU);n.sp=Array.from({length:6},()=>.16+rnd()*.2);n.spin=(rnd()-.5)*.16;
  // A branch grows in short steps that wander, thins as it goes, and splits.
@@ -51,14 +56,14 @@ E.forEach(e=>{const d=add(e.b.p,e.a.p,-1),L=Math.hypot(...d),u=unit(d),m=add(e.a
  // The axon ends in a small spray of twigs with synaptic swellings.
  e.tips=Array.from({length:4+(rnd()*2|0)},()=>{const t=add(rv().map(x=>x*(.022+rnd()*.022)),u,-.03);return[add(t,add(u.map(x=>x*-.05),t),-.5).map((x,q)=>(t[q]+u[q]*-.05)/2+(rnd()-.5)*.014),t]})});
 // Distant, out-of-focus neurons behind the network.
-const FAR=Array.from({length:30},(_,i)=>({n:N[(i*7)%N.length],x:rnd()*1.16-.08,y:rnd()*1.16-.08,k:.5+rnd()*.5,ph:rnd()*TAU,sp:.05+rnd()*.06}));
+const FAR=Array.from({length:small?7:30},(_,i)=>({n:N[(i*7)%N.length],x:rnd()*1.16-.08,y:rnd()*1.16-.08,k:.5+rnd()*.5,ph:rnd()*TAU,sp:.05+rnd()*.06}));
 // Growth: the network starts with its most connected term. New terms then join the ones already there, a few seconds apart at first and faster later.
 const first=[...N].sort((a,b)=>b.links.length-a.links.length)[0],order=[first],seen=new Set(order);for(let i=0;order.length<N.length;i++){const n=order[i];if(!n){const m=N.find(x=>!seen.has(x));seen.add(m);order.push(m);continue}n.links.map(e=>other(e,n)).sort(()=>rnd()-.5).forEach(m=>{if(!seen.has(m)){seen.add(m);order.push(m)}})}
 order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
-const busy=N.filter(n=>outs(n).length>2);
+const busy=N.filter(n=>outs(n).length>(small?0:2));
 
 // ---- State
-const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,last=0,raf=0,next=.4;
+const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,active=!small,held=0,sx=0,sy=0,head=0,last=0,raf=0,next=.4;
 function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
 // ---- Signals travel along an axon from the first term to the second. A neuron that receives a signal fires at once:
@@ -72,23 +77,25 @@ function spread(n){fire(n);n.links.forEach(e=>{if(e.b===n)send(e)})}
 function arrive(p){const n=p.to;n.a=Math.max(n.a,.6);if(!p.back)p.e.on=1;if(!route&&!(n.rest>0))fire(n,p.e)}
 
 // Lower numbers are slower.
+const STAY=18; // Seconds that each small network is shown
 const DRIFT=.15,TURN=.004,SIGNAL=.2;
 const FLASH=1.3; // How strongly a neuron lights up when a signal reaches it. Lower is dimmer.
 function step(dt){
- T+=dt*DRIFT;age+=dt*(sel||route||grp?9:1); // Growth finishes quickly when someone explores
- if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
+ T+=dt*DRIFT;age+=dt*(sel||route||grp?9:small?6:1);if(small&&!sel&&(held+=dt)>STAY){held=0;o.done()} // Growth finishes quickly when someone explores
+ if(small)yaw=.08*Math.sin(T*1.5);else if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
  N.forEach(n=>{n.rest-=dt;n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
  pulses.forEach(p=>p.t+=dt*SIGNAL*p.v);const come=pulses.filter(p=>p.t>=1);pulses=pulses.filter(p=>p.t<1);come.forEach(arrive); // The signals that a neuron sends on join the list after it is cleared
- if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<(grp?6:14)){const S=(grp?[...lit].filter(n=>n.links.some(shown)):busy).filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
+ if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<(small?3:grp?6:14)){const S=(grp?[...lit].filter(n=>n.links.some(shown)):busy).filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
 }
 // The network is stretched to fill the window. Each neuron keeps its natural shape.
 let RX,RY,RN,U,CX,CY,cyw,syw,cp,sp;
 const turn=p=>{const x=p[0]*cyw+p[2]*syw,z=-p[0]*syw+p[2]*cyw;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]};
-function proj(p){const[x,y,z]=turn(p),s=3.4/(3.4-z),u=x*s,v=y*s,m=1+.42*Math.min(1,Math.abs(u*v)*2);return{x:CX+u*m*RX,y:CY-v*m*RY,z,s}}
+function proj(p){const[x,y,z]=turn(p),s=3.4/(3.4-z),u=x*s,v=y*s,m=small?1:1+.42*Math.min(1,Math.abs(u*v)*2);return{x:CX+u*m*RX,y:CY-v*m*RY,z,s}}
 function near(n,o){const x0=o[0]*n.cs+o[2]*n.sn,z0=o[2]*n.cs-o[0]*n.sn,[x,y,z]=turn([x0,o[1],z0]),s=3.4/(3.4-n.q.z-z);return{x:n.q.x+x*s*RN,y:n.q.y-y*s*RN,s,z}}
 // Each neuron drifts along its own slow, wandering course. Close neighbors ease apart.
+const ROAM=small?.05:.105; // How far the neurons wander
 function drift(){
- N.forEach(n=>{n.w=n.p.map((v,q)=>v+.105*Math.sin(T*n.sp[q]+n.ph[q])+.05*Math.sin(T*n.sp[q+3]*1.9+n.ph[q+3]));const a=T*n.spin+.22*Math.sin(T*.31+n.ph[6]);n.cs=Math.cos(a);n.sn=Math.sin(a)});
+ N.forEach(n=>{n.w=n.p.map((v,q)=>v+ROAM*Math.sin(T*n.sp[q]+n.ph[q])+ROAM*.48*Math.sin(T*n.sp[q+3]*1.9+n.ph[q+3]));const a=T*n.spin+.22*Math.sin(T*.31+n.ph[6]);n.cs=Math.cos(a);n.sn=Math.sin(a)});
  for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){const a=N[i].w,b=N[j].w,d=add(a,b,-1),r=Math.hypot(...d);if(r<.24&&r>1e-4){const f=(.24-r)*.45/r;for(let q=0;q<3;q++){a[q]+=d[q]*f;b[q]-=d[q]*f}}}}
 function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}fx.clearRect(0,0,w,h);fx.lineCap='round';
  for(const f of FAR){const x0=(f.x+.03*Math.sin(T*f.sp+f.ph))*w,y0=(f.y+.03*Math.cos(T*f.sp*.8+f.ph))*h,R=RN*f.k*1.35/k,a=f.ph+T*.03,ca=Math.cos(a),sa=Math.sin(a);fx.strokeStyle=fx.fillStyle=G[f.n.g].color;fx.globalAlpha=.2*b*f.k;
@@ -96,7 +103,7 @@ function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalAlpha=1;cx.drawImage(fog,0,0,w*k,h*k)}
 
 function draw(){
- cx.clearRect(0,0,W,H);const wd=W>1000,o=open;CX=wd?W/2-180*o:W/2;CY=wd?H/2:H*(.5-.2*o);RX=(wd?W-360*o-230*o:W*.96)*.5*zoom*(wd?1:1-.12*o);RY=H*.48*zoom*(wd?1-.24*o:1-.55*o);RN=Math.sqrt(W*H)*.42*Math.sqrt(zoom)*(wd?1:1-.15*o);U=RN/345;cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
+ cx.clearRect(0,0,W,H);const wd=W>1000,o=open;CX=wd?W/2-180*o:W/2;CY=wd?H/2:H*(.5-.2*o);RX=(wd?W-360*o-230*o:W*.96)*.5*zoom*(wd?1:1-.12*o);RY=H*.48*zoom*(wd?1-.24*o:1-.55*o);RN=Math.sqrt(W*H)*.42*Math.sqrt(zoom)*(wd?1:1-.15*o);U=RN/345;if(small){RX=W*.395;RY=H*.37;CX=W/2+sx;CY=H/2+sy;RN=Math.sqrt(W*H)*.7;U=RN/345;pitch=0}cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
  // The network grows in: cell bodies, then dendrites, then axons.
  const part=(g,a,z)=>{const t=Math.max(0,Math.min(1,(g-a)/(z-a)));return 1-(1-t)**3},big=.72+.28*part(age,0,FULL+2);RX*=big;RY*=big;
  N.forEach(n=>n.g1=Math.max(0,Math.min(1,(age-n.t0)/3.4)));E.forEach(e=>e.g1=Math.max(0,Math.min(1,(age-Math.max(e.a.t0,e.b.t0)-.7)/3.2)));
@@ -119,7 +126,7 @@ function draw(){
   const Q=n.live.map((p,i)=>i?near(n,p.map(v=>v*gd)):n.q),edge=[];
   if(gd>0){cx.strokeStyle=c.color;n.seg.forEach((g,k)=>{if(k>7&&(slow>1||n.q.z<-.35||n.f<1))return;cx.globalAlpha=al*(k<3?.96:k<6?.86:k<8?.72:.56);cx.lineWidth=Math.max(.45,r*g.w*1.2);cx.beginPath();g.l.forEach(([a,d])=>{cx.moveTo(Q[a].x,Q[a].y);cx.lineTo(Q[d].x,Q[d].y)});cx.stroke()});
    // Dendritic spines, on the nearer cells
-   if(n.q.z>-.25&&W>600&&slow<1&&n.f===1){cx.globalAlpha=al*.6;cx.lineWidth=.75*s*U;cx.beginPath();n.spines.forEach(([i,j,t,o])=>{const f=n.live[i],b=f.map((v,x)=>v+(n.live[j][x]-v)*t),p=near(n,b),q=near(n,add(b,o));cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)});cx.stroke()}
+   if(n.q.z>-.25&&(W>600||small)&&slow<1&&n.f===1){cx.globalAlpha=al*.6;cx.lineWidth=.75*s*U;cx.beginPath();n.spines.forEach(([i,j,t,o])=>{const f=n.live[i],b=f.map((v,x)=>v+(n.live[j][x]-v)*t),p=near(n,b),q=near(n,add(b,o));cx.moveTo(p.x,p.y);cx.lineTo(q.x,q.y)});cx.stroke()}
    n.arms.forEach((a,k)=>{const x=Q[a].x-n.q.x,y=Q[a].y-n.q.y;edge.push([Math.atan2(y,x),Math.min(1.25,Math.hypot(x,y)/(r*1.5))*(k?.55:.85)])})}
   // The cell body swells toward each dendrite
   const M=30,V=[];for(let i=0;i<M;i++){const t=i/M*TAU;let q=.84+.03*Math.sin(T*3.1+n.ph[6])+.065*Math.sin(t*3+n.ph[7]+T*1.9)+.045*Math.sin(t*5+n.ph[8]-T*2.3);for(const[g,l]of edge){let d=Math.abs(t-g)%TAU;if(d>Math.PI)d=TAU-d;q+=l*Math.exp(-d*d*11)}q=Math.min(q,2);V.push([n.q.x+r*q*Math.cos(t),n.q.y+r*q*Math.sin(t)])}
@@ -137,22 +144,25 @@ function draw(){
 
 // ---- Labels: nearest and chosen first. One that would cover another, the headline, or a control is left out.
 let blocks=[];
-function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll('#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
+function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll(small?'#trio .told:not([hidden])':'#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
 function labels(){
  const b=1;if(!(frame++%15))blocked();
  const boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*.8;return[n.q.x-r,n.q.y-r,n.q.x+r,n.q.y+r,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
  cx.textBaseline='middle';cx.lineJoin='round';
  for(const n of[...N].sort((a,b)=>rank(b)-rank(a))){if((n.f<1&&n!==hover)||n.g1<.5){n.shown=false;n.la=0;continue}
-  const big=n===sel||n===hover,fs=Math.round((W<600?11.5:13.5)*Math.min(1.2,.78+.24*n.q.s)*(big?1.2:1)*2)/2;cx.font=(big?700:600)+' '+fs+'px Manrope,system-ui,sans-serif';const w=cx.measureText(n.name).width,r=n.r*n.q.s*U*1.25+5,h=fs*.62;
+  const big=n===sel||n===hover,fs=Math.round((W<(small?420:600)?11.5:13.5)*Math.min(1.2,.78+.24*n.q.s)*(big?1.2:1)*2)/2;cx.font=(big?700:600)+' '+fs+'px Manrope,system-ui,sans-serif';const w=cx.measureText(n.name).width,r=n.r*n.q.s*U*1.25+5,h=fs*.62;
   const spots=[[n.q.x+r,n.q.y],[n.q.x-r-w,n.q.y],[n.q.x-w/2,n.q.y-r-h],[n.q.x-w/2,n.q.y+r+h]],tryAt=[n.side||0,0,1,2,3];let ok=null;
+  if(small)for(const k of[2,3])spots[k][0]=Math.max(8,Math.min(W-w-8,spots[k][0])); // In a small space, labels above and below stay inside the frame
   for(const k of tryAt){const[x,y]=spots[k],B=[x-3,y-h,x+w+3,y+h];if(B[0]<4||B[2]>W-4||B[1]<4||B[3]>H-4||boxes.some(o=>hit(B,o))||body.some(o=>o[4]!==n&&hit(B,o)))continue;ok=[x,y];n.side=k;boxes.push(B);break}
-  n.shown=!!ok;n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.18;if(!ok)continue;
+  n.shown=!!ok;n.box=ok&&boxes[boxes.length-1];n.la=(n.la||0)+((ok?1:0)-(n.la||0))*.18;if(!ok)continue;
   cx.globalAlpha=b*(paused?1:n.la)*(big||lit?1:Math.max(.66,Math.min(1,.86+.4*n.q.z)));cx.lineWidth=5;cx.strokeStyle='rgba(235,232,225,.9)';cx.strokeText(n.name,...ok);cx.fillStyle='#22211d';cx.fillText(n.name,...ok)}}
 const lighter=()=>{if(slow<2){slow++;avg=16;size()}};
 let frame=0,inView=true; // Drawing stops while the network is scrolled out of view
-function ease(dt){const k=1-Math.exp(-dt*4);
+// Keeps a small network, or the lit part of it, in the middle of the free space under the definition
+function center(k){const S=N.filter(n=>n.q&&(!lit||lit.has(n)));if(!S.length)return false;const X=S.map(n=>n.q.x),Y=S.map(n=>n.q.y),dx=W/2-(Math.min(...X)+Math.max(...X))/2,dy=(H+head)/2-(Math.min(...Y)+Math.max(...Y))/2;sx+=dx*k;sy+=dy*k;return Math.hypot(dx,dy)>.5}
+function ease(dt){const k=1-Math.exp(-dt*4),c=small&&center(Math.min(1,k*.7));
  if(ty!==null){let d=(ty-yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;yaw+=d*k;pitch+=(tp-pitch)*k;if(Math.abs(d)<.003&&Math.abs(tp-pitch)<.003)ty=null}
- zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
+ zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return c||ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
 function loop(t){
  // About 60 drawings a second are enough. Faster screens skip every other one, which halves the work.
  if(t-last<10.5){raf=requestAnimationFrame(loop);return}
@@ -162,7 +172,7 @@ function loop(t){
  if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>90)lighter()}
  draw();
  // size() may already have asked for the next frame. A second request would start a second loop.
- if(!raf&&inView&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
+ if(!raf&&inView&&active&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 
 // ---- Choosing
@@ -170,11 +180,12 @@ const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e
 const low=n=>n.name[0].toLowerCase()+n.name.slice(1),term=(n,x)=>btn(x||n.name,()=>pick(n,true));
 function face(p){ty=Math.atan2(-p[0],p[2]);tp=Math.max(-1,Math.min(1,Math.atan2(p[1],Math.hypot(p[0],p[2]))))*.6;vel=0}
 const mean=S=>[0,1,2].map(q=>[...S].reduce((s,n)=>s+n.p[q],0));
-function clear(){sel=route=grp=lit=null;timers.forEach(clearTimeout);timers=[];$('panel').hidden=true;$('go').value='';marks()}
-function marks(){$('groups').classList.toggle('some',!!grp);for(const b of $('groups').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.g===grp);document.body.classList.toggle('explore',!!grp||!$('panel').hidden)}
+function clear(){if(small&&sel){o.pick(null);head=0}sel=route=grp=lit=null;timers.forEach(clearTimeout);timers=[];$('panel').hidden=true;$('go').value='';marks()}
+function marks(){if(small)return;$('groups').classList.toggle('some',!!grp);for(const b of $('groups').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.g===grp);document.body.classList.toggle('explore',!!grp||!$('panel').hidden)}
 function openPanel(kids){const x=btn('×',()=>{clear();cv.focus();kick()});x.className='close';x.setAttribute('aria-label','Close');$('panel').replaceChildren(x,...kids);$('panel').hidden=false;$('panel').scrollTop=0;marks()}
 const title=t=>{const h=el('h2',t);h.tabIndex=-1;return h};
-function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);$('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color,G[n.g].icon));const h=title(n.name),ul=el('ul');
+function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);if(small){held=0;pulses=[];N.forEach(m=>m.rest=0);head=o.pick(n);frame=0;if(!paused){spread(n);next=6}kick();return}
+ $('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color,G[n.g].icon));const h=title(n.name),ul=el('ul');
  n.links.forEach(k=>{const li=el('li');k.a===n?li.append(el('b',n.name),' '+k.verb+' ',term(k.b,low(k.b))):li.append(term(k.a),' '+k.verb+' ',el('b',low(n)));ul.append(li)});
  openPanel([e,h,el('p',n.def),el('p',n.links.length+' connections','eyebrow'),ul]);if(focus)h.focus();face(n.p);pulses=[];N.forEach(m=>m.rest=0);if(!paused){spread(n);next=9}kick()}
 let ends=[...NETWORK.pair];
@@ -187,13 +198,13 @@ function paths(focus){clear();const a=by[ends[0]],b=by[ends[1]],prev=new Map([[a
  if(focus)h.focus();face(mean(lit));pulses=[];if(!paused)way.forEach((e,i)=>timers.push(setTimeout(()=>{if(route)send(e)},500+i*1000/SIGNAL)));kick()}
 
 // ---- Drag to turn, choose a neuron, use the keys
-let drag=null;const at=e=>{const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;const d=Math.hypot(n.q.x-x,n.q.y-y)-n.r*n.q.s*U+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
+let drag=null;const at=e=>{const c=cv.getBoundingClientRect(),x=e.clientX-c.left,y=e.clientY-c.top;let best=null,bd=e.pointerType==='touch'?26:16;N.forEach(n=>{if(!n.q||n.g1<.3)return;if(small&&n.box&&x>n.box[0]&&x<n.box[2]&&y>n.box[1]&&y<n.box[3]){best=n;bd=-1e3}const d=Math.hypot(n.q.x-x,n.q.y-y)-n.r*n.q.s*U+(n.f<1?8:0);if(d<bd){bd=d;best=n}});return best};
 cv.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,m:0};vel=0;ty=null;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.m>5){vel=dx*.003;yaw+=vel;pitch=Math.max(-.9,Math.min(.9,pitch-dy*.003))}}else if(e.pointerType!=='touch'){hover=at(e);cv.classList.toggle('hit',!!hover)}kick()});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&d.m<=5){const n=at(e);n?pick(n):clear()}kick()});
 cv.addEventListener('pointercancel',()=>{drag=null});cv.addEventListener('pointerleave',()=>{hover=null;kick()});
-cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){e.preventDefault();ty=null;yaw+=k[0];pitch=Math.max(-.9,Math.min(.9,pitch+k[1]));kick()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('panel').hidden||grp)){clear();kick()}});
+cv.addEventListener('keydown',e=>{if(small){const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(d){e.preventDefault();pick(N[((sel?sel.i:d>0?-1:0)+d+N.length)%N.length])}return}const k={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){e.preventDefault();ty=null;yaw+=k[0];pitch=Math.max(-.9,Math.min(.9,pitch+k[1]));kick()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('panel').hidden||grp||small&&sel)){clear();kick()}});
 
 // ---- Controls
 function opts(s,first){if(first){const o=el('option',first);o.value='';s.append(o)}GROUPS.forEach(([id,name])=>{const g=document.createElement('optgroup');g.label=name;N.filter(n=>n.g===id).sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>{const o=el('option',n.name);o.value=n.id;g.append(o)});s.append(g)})}
@@ -202,7 +213,26 @@ GROUPS.forEach(([id,name,c,,icon])=>{const b=btn(name,()=>{const on=grp===id;cle
 opts($('go'),'Choose a term');marks();
 const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>zoomBy(1.2);$('out').onclick=()=>zoomBy(1/1.2);
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
-const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick()};label();
+const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick();dispatchEvent(new CustomEvent('networkpause',{detail:paused}))};label();
 new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick();else if(avg>27)lighter()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
-window.__net={fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
-})();
+if(small){addEventListener('networkpause',e=>{paused=e.detail;if(active)kick()});if(o.paused)paused=true;yaw=0;
+ return{clear(){clear();kick()},show(v){if(!v)clear();active=v;held=0;if(v){draw();center(1);age=paused?1e3:0;pulses=[];kick()}}}}
+window.__net={get paused(){return paused},fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
+}
+network(NETWORK);
+// Beside What is complexity?, three small networks take turns, one for each category. The icons above them choose one, and the name to their right is that of the one on view.
+// Each term has its place (left to right, bottom to top, back to front) and the side where its label is tried first (0 right, 1 left, 2 above, 3 below).
+// They are set up only when someone scrolls near them.
+{const PLACES={
+ structure:{system:[[-0.14,-0.58,0.1],3],elements:[[-0.49,-0.96,-0.3],1],relationships:[[-0.57,-0.39,0.25],2],network:[[-0.23,0,0],2],modularity:[[0.36,0.14,-0.15],0],boundary:[[0.17,-1,0.35],2],scale:[[0.68,-0.8,0.1],0],hierarchy:[[0.42,-0.36,-0.3],0],diversity:[[-0.72,0.92,0.25],0],interdependence:[[-0.92,0.2,0],2],resilience:[[-0.02,0.86,-0.15],2],robustness:[[0.66,0.62,0.35],3]},
+ dynamics:{feedback:[[-0.1,0.03,0.1],3],reinforcing:[[0.6,0.12,-0.3],2],balancing:[[-0.28,0.55,0.25],2],nonlinearity:[[0.07,-0.51,0],3],tipping:[[0.54,-0.55,-0.15],2],transformation:[[1,-0.57,0.35],3],emergence:[[0.32,1,0.1],1],selforg:[[0.18,0.47,-0.3],0],learning:[[-0.4,-0.43,0.25],2],adaptation:[[-0.3,-1,0],2],delay:[[-0.6,0.1,-0.15],1],unintended:[[-1,0.38,0.35],3]},
+ analysis:{systemsthinking:[[-0.69,0.43,0.1],2],mental:[[0.01,0.62,-0.3],3],leverage:[[-1,0.87,0.25],0],causes:[[0.35,1,0],3],wicked:[[0.8,0.41,-0.15],2],perspectives:[[0.37,0.28,0.35],1],scenario:[[-0.1,0.08,0.1],3],uncertainty:[[0.24,-0.29,-0.3],3],simulation:[[-0.35,-0.4,0.25],1],interdisc:[[1,-0.11,0],3],multimethod:[[0.63,-0.54,-0.15],3],netanalysis:[[0.35,-1,0.35],3]}};
+const box=document.getElementById('trio');if(box)new IntersectionObserver((s,w)=>{if(!s.some(x=>x.isIntersecting))return;w.disconnect();
+ box.querySelector('.hint').hidden=false;const stage=box.querySelector('.stage'),bar=box.querySelector('.turns'),nets=[],card=box.querySelector('.told'),title=document.createElement('span');let now=-1;bar.append(title);
+ const pick=n=>{card.hidden=!n;if(!n)return;card.querySelector('b').textContent=n.name;card.querySelector('p').textContent=n.def;return card.offsetHeight};
+ card.querySelector('button').onclick=()=>{nets[now].net.clear();nets[now].canvas.focus({preventScroll:true})};
+ const go=i=>{if(i===now)return;const old=nets[now];now=i;if(old){old.net.clear();old.canvas.classList.remove('on');setTimeout(()=>{if(nets[now]!==old)old.net.show(false)},700)}
+  if(!nets[i]){const canvas=document.createElement('canvas'),g=NETWORK.groups[i];canvas.tabIndex=0;canvas.setAttribute('role','application');canvas.setAttribute('aria-label','A small network. Use the arrow keys to read about its terms on '+g[1]+': '+Object.keys(PLACES[g[0]]).map(id=>NETWORK.terms.find(t=>t[0]===id)[1]).join(', '));stage.append(canvas);
+   nets[i]={canvas,net:network(NETWORK,{canvas,small:PLACES[g[0]],paused:window.__net.paused,done:()=>go((now+1)%3),pick})};canvas.offsetWidth}
+  nets[i].canvas.classList.add('on');nets[i].net.show(true);bar.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));title.textContent=NETWORK.groups[i][1]};
+ NETWORK.groups.forEach(([,name,c,,icon],i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--c',c);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg>';b.onclick=()=>go(i);title.before(b)});go(0)},{rootMargin:'100px'}).observe(box)}
