@@ -63,7 +63,7 @@ order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
 const busy=N.filter(n=>outs(n).length>(small?0:2));
 
 // ---- State
-const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,active=!small,held=0,last=0,raf=0,next=.4;
+const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,active=!small,held=0,sx=0,sy=0,head=0,last=0,raf=0,next=.4;
 function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
 // ---- Signals travel along an axon from the first term to the second. A neuron that receives a signal fires at once:
@@ -103,7 +103,7 @@ function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalAlpha=1;cx.drawImage(fog,0,0,w*k,h*k)}
 
 function draw(){
- cx.clearRect(0,0,W,H);const wd=W>1000,o=open;CX=wd?W/2-180*o:W/2;CY=wd?H/2:H*(.5-.2*o);RX=(wd?W-360*o-230*o:W*.96)*.5*zoom*(wd?1:1-.12*o);RY=H*.48*zoom*(wd?1-.24*o:1-.55*o);RN=Math.sqrt(W*H)*.42*Math.sqrt(zoom)*(wd?1:1-.15*o);U=RN/345;if(small){RX=W*.395;RY=H*.37;CY+=8;RN=Math.sqrt(W*H)*.7;U=RN/345;pitch=0}cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
+ cx.clearRect(0,0,W,H);const wd=W>1000,o=open;CX=wd?W/2-180*o:W/2;CY=wd?H/2:H*(.5-.2*o);RX=(wd?W-360*o-230*o:W*.96)*.5*zoom*(wd?1:1-.12*o);RY=H*.48*zoom*(wd?1-.24*o:1-.55*o);RN=Math.sqrt(W*H)*.42*Math.sqrt(zoom)*(wd?1:1-.15*o);U=RN/345;if(small){RX=W*.395;RY=H*.37;CX=W/2+sx;CY=H/2+sy;RN=Math.sqrt(W*H)*.7;U=RN/345;pitch=0}cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
  // The network grows in: cell bodies, then dendrites, then axons.
  const part=(g,a,z)=>{const t=Math.max(0,Math.min(1,(g-a)/(z-a)));return 1-(1-t)**3},big=.72+.28*part(age,0,FULL+2);RX*=big;RY*=big;
  N.forEach(n=>n.g1=Math.max(0,Math.min(1,(age-n.t0)/3.4)));E.forEach(e=>e.g1=Math.max(0,Math.min(1,(age-Math.max(e.a.t0,e.b.t0)-.7)/3.2)));
@@ -144,7 +144,7 @@ function draw(){
 
 // ---- Labels: nearest and chosen first. One that would cover another, the headline, or a control is left out.
 let blocks=[];
-function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll(small?'#trio .card:not([hidden])':'#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
+function blocked(){const c=cv.getBoundingClientRect();blocks=[...document.querySelectorAll(small?'#trio .told:not([hidden])':'#groups,#tools,#panel:not([hidden])'+(open<.3&&!grp?',h1 span,.front p,.front a':''))].map(e=>{const b=e.getBoundingClientRect();return[b.left-c.left-6,b.top-c.top-4,b.right-c.left+6,b.bottom-c.top+4]})}
 function labels(){
  const b=1;if(!(frame++%15))blocked();
  const boxes=[...blocks],body=N.filter(n=>n.f===1&&n.g1>.3).map(n=>{const r=n.r*n.q.s*U*.8;return[n.q.x-r,n.q.y-r,n.q.x+r,n.q.y+r,n]}),rank=n=>(n===sel||n===hover?100:0)+(lit&&lit.has(n)?20:0)+n.q.z+n.links.length*.03+(n.shown?.5:0),hit=(B,o)=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1];
@@ -158,9 +158,11 @@ function labels(){
   cx.globalAlpha=b*(paused?1:n.la)*(big||lit?1:Math.max(.66,Math.min(1,.86+.4*n.q.z)));cx.lineWidth=5;cx.strokeStyle='rgba(235,232,225,.9)';cx.strokeText(n.name,...ok);cx.fillStyle='#22211d';cx.fillText(n.name,...ok)}}
 const lighter=()=>{if(slow<2){slow++;avg=16;size()}};
 let frame=0,inView=true; // Drawing stops while the network is scrolled out of view
-function ease(dt){const k=1-Math.exp(-dt*4);
+// Keeps a small network, or the lit part of it, in the middle of the free space under the definition
+function center(k){const S=N.filter(n=>n.q&&(!lit||lit.has(n)));if(!S.length)return false;const X=S.map(n=>n.q.x),Y=S.map(n=>n.q.y),dx=W/2-(Math.min(...X)+Math.max(...X))/2,dy=(H+head)/2-(Math.min(...Y)+Math.max(...Y))/2;sx+=dx*k;sy+=dy*k;return Math.hypot(dx,dy)>.5}
+function ease(dt){const k=1-Math.exp(-dt*4),c=small&&center(Math.min(1,k*.7));
  if(ty!==null){let d=(ty-yaw)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;yaw+=d*k;pitch+=(tp-pitch)*k;if(Math.abs(d)<.003&&Math.abs(tp-pitch)<.003)ty=null}
- zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
+ zoom+=(tz-zoom)*k;const want=$('panel').hidden?0:1;open+=(want-open)*k;return c||ty!==null||Math.abs(tz-zoom)>.002||Math.abs(want-open)>.003}
 function loop(t){
  // About 60 drawings a second are enough. Faster screens skip every other one, which halves the work.
  if(t-last<10.5){raf=requestAnimationFrame(loop);return}
@@ -178,11 +180,11 @@ const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e
 const low=n=>n.name[0].toLowerCase()+n.name.slice(1),term=(n,x)=>btn(x||n.name,()=>pick(n,true));
 function face(p){ty=Math.atan2(-p[0],p[2]);tp=Math.max(-1,Math.min(1,Math.atan2(p[1],Math.hypot(p[0],p[2]))))*.6;vel=0}
 const mean=S=>[0,1,2].map(q=>[...S].reduce((s,n)=>s+n.p[q],0));
-function clear(){if(small&&sel)o.pick(null);sel=route=grp=lit=null;timers.forEach(clearTimeout);timers=[];$('panel').hidden=true;$('go').value='';marks()}
+function clear(){if(small&&sel){o.pick(null);head=0}sel=route=grp=lit=null;timers.forEach(clearTimeout);timers=[];$('panel').hidden=true;$('go').value='';marks()}
 function marks(){if(small)return;$('groups').classList.toggle('some',!!grp);for(const b of $('groups').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.g===grp);document.body.classList.toggle('explore',!!grp||!$('panel').hidden)}
 function openPanel(kids){const x=btn('×',()=>{clear();cv.focus();kick()});x.className='close';x.setAttribute('aria-label','Close');$('panel').replaceChildren(x,...kids);$('panel').hidden=false;$('panel').scrollTop=0;marks()}
 const title=t=>{const h=el('h2',t);h.tabIndex=-1;return h};
-function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);if(small){held=0;pulses=[];N.forEach(m=>m.rest=0);o.pick(n,n.q.y>H/2);frame=0;if(!paused){spread(n);next=6}kick();return}
+function pick(n,focus){clear();sel=n;lit=new Set([n,...n.links.map(e=>other(e,n))]);if(small){held=0;pulses=[];N.forEach(m=>m.rest=0);head=o.pick(n);frame=0;if(!paused){spread(n);next=6}kick();return}
  $('go').value=n.id;const e=el('p',G[n.g].name,'eyebrow');e.prepend(dot(G[n.g].color,G[n.g].icon));const h=title(n.name),ul=el('ul');
  n.links.forEach(k=>{const li=el('li');k.a===n?li.append(el('b',n.name),' '+k.verb+' ',term(k.b,low(k.b))):li.append(term(k.a),' '+k.verb+' ',el('b',low(n)));ul.append(li)});
  openPanel([e,h,el('p',n.def),el('p',n.links.length+' connections','eyebrow'),ul]);if(focus)h.focus();face(n.p);pulses=[];N.forEach(m=>m.rest=0);if(!paused){spread(n);next=9}kick()}
@@ -214,7 +216,7 @@ $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick();dispatchEvent(new CustomEvent('networkpause',{detail:paused}))};label();
 new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick();else if(avg>27)lighter()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
 if(small){addEventListener('networkpause',e=>{paused=e.detail;if(active)kick()});if(o.paused)paused=true;yaw=0;
- return{clear(){clear();kick()},show(v){if(!v)clear();active=v;held=0;if(v){age=paused?1e3:0;pulses=[];kick()}}}}
+ return{clear(){clear();kick()},show(v){if(!v)clear();active=v;held=0;if(v){draw();center(1);age=paused?1e3:0;pulses=[];kick()}}}}
 window.__net={get paused(){return paused},fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
 }
 network(NETWORK);
@@ -226,8 +228,8 @@ network(NETWORK);
  dynamics:{feedback:[[-0.1,0.03,0.1],3],reinforcing:[[0.6,0.12,-0.3],2],balancing:[[-0.28,0.55,0.25],2],nonlinearity:[[0.07,-0.51,0],3],tipping:[[0.54,-0.55,-0.15],2],transformation:[[1,-0.57,0.35],3],emergence:[[0.32,1,0.1],1],selforg:[[0.18,0.47,-0.3],0],learning:[[-0.4,-0.43,0.25],2],adaptation:[[-0.3,-1,0],2],delay:[[-0.6,0.1,-0.15],1],unintended:[[-1,0.38,0.35],3]},
  analysis:{systemsthinking:[[-0.69,0.43,0.1],2],mental:[[0.01,0.62,-0.3],3],leverage:[[-1,0.87,0.25],0],causes:[[0.35,1,0],3],wicked:[[0.8,0.41,-0.15],2],perspectives:[[0.37,0.28,0.35],1],scenario:[[-0.1,0.08,0.1],3],uncertainty:[[0.24,-0.29,-0.3],3],simulation:[[-0.35,-0.4,0.25],1],interdisc:[[1,-0.11,0],3],multimethod:[[0.63,-0.54,-0.15],3],netanalysis:[[0.35,-1,0.35],3]}};
 const box=document.getElementById('trio');if(box)new IntersectionObserver((s,w)=>{if(!s.some(x=>x.isIntersecting))return;w.disconnect();
- const stage=box.querySelector('.stage'),bar=box.querySelector('.turns'),nets=[],card=box.querySelector('.card');let now=-1;
- const pick=(n,low)=>{card.hidden=!n;if(!n)return;card.classList.toggle('high',low);card.querySelector('b').textContent=n.name;card.querySelector('p').textContent=n.def};
+ const stage=box.querySelector('.stage'),bar=box.querySelector('.turns'),nets=[],card=box.querySelector('.told');let now=-1;
+ const pick=n=>{card.hidden=!n;if(!n)return;card.querySelector('b').textContent=n.name;card.querySelector('p').textContent=n.def;return card.offsetHeight};
  card.querySelector('button').onclick=()=>{nets[now].net.clear();nets[now].canvas.focus({preventScroll:true})};
  const go=i=>{if(i===now)return;const old=nets[now];now=i;if(old){old.net.clear();old.canvas.classList.remove('on');setTimeout(()=>{if(nets[now]!==old)old.net.show(false)},700)}
   if(!nets[i]){const canvas=document.createElement('canvas'),g=NETWORK.groups[i];canvas.tabIndex=0;canvas.setAttribute('role','application');canvas.setAttribute('aria-label','A small network. Use the arrow keys to read about its terms on '+g[1]+': '+Object.keys(PLACES[g[0]]).map(id=>NETWORK.terms.find(t=>t[0]===id)[1]).join(', '));stage.append(canvas);
