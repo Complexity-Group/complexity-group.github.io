@@ -178,3 +178,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 @media(max-width:1000px){.pair.three{grid-template-columns:minmax(0,1fr)}.pair.three>div+div{border-left:0;border-top:1px solid var(--rule)}}
 /* The questions, texts, and links under Global challenges line up across the three columns */
 @media(min-width:1001px){#challenges .cards{grid-template-rows:auto auto 1fr auto}#challenges .card{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}#challenges .say{align-self:start;margin-top:0}}
+/* Project pages */
+.story-lead h1{font-size:clamp(2.2rem,4.2vw,3.7rem);text-wrap:balance;max-width:14em}.story{margin-bottom:var(--gap)}.story .left{padding:0}.story .right{padding:var(--pad) 30px}.story .right p{margin:0;max-width:40em;font-size:1.12rem;line-height:1.55;color:var(--ink2);text-wrap:pretty}.story .right p+p{margin-top:16px}.story .right a{color:var(--ink)}.story .right .back{margin-top:28px}
+@media(max-width:700px){.story .right{padding-inline:14px}}
+.story dl>div:first-child{border-top:0}.story dd a{color:inherit;text-underline-offset:3px}
