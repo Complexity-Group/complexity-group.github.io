@@ -30,10 +30,12 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `photos/` | The photos in About and Approach, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors, and connections of the network |
 | `app.js` | Draws the opening network and the three small ones that take turns in Understanding complexity (their terms and places are at the end of the file). It uses no outside libraries |
-| `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all five |
+| `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them on every page |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
 | `green-stormwater-infrastructure/`, `ukraine-unpiloted-systems/` | Pages of projects that have no site of their own, each at a short address: lowercase words joined by hyphens |
 | `about/`, `programs/`, `website/` | Lead earlier addresses to their new places |
+| `privacy/index.html` | The Privacy page: what Google Analytics collects, and a button to turn it off |
+| `analytics.js` | Counts visits with Google Analytics, on this site and in the tools. It is left out of No-Look Hoops on purpose, because that game is for children. Set `ID` to the Measurement ID. Visitors in Europe are asked first |
 | `404.html` | Shown at addresses that do not exist |
 | `sitemap.xml` | Lists the pages and tools for search engines. Add a line for each new one |
 | `robots.txt` | Lets search engines read the whole site and points them to the sitemap |
