@@ -176,3 +176,5 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 /* Get involved has three choices */
 @media(min-width:1001px){.pair.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.pair.three{grid-template-columns:minmax(0,1fr)}.pair.three>div+div{border-left:0;border-top:1px solid var(--rule)}}
+/* The questions, texts, and links under Global challenges line up across the three columns */
+@media(min-width:1001px){#challenges .cards{grid-template-rows:auto auto 1fr auto}#challenges .card{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}#challenges .say{align-self:start;margin-top:0}}
