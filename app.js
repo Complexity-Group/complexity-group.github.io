@@ -1,5 +1,5 @@
 // Draws the networks from terms-complexity.js. No libraries.
-// The full network opens the page. With a small one (o.small), only the terms in o.small are drawn, at fixed places and without controls.
+// The full network opens the page. A small one (o.small) shows only the terms listed there, at fixed places and without controls. It calls o.done when its time is up.
 function network(NETWORK,o={}){
 const small=o.small,spare={},$=i=>!small?document.getElementById(i):i==='net'?o.canvas:spare[i]||(spare[i]=Object.assign(document.createElement(i==='go'?'select':'div'),{hidden:true}));
 if(small)NETWORK={...NETWORK,terms:NETWORK.terms.filter(t=>small[t[0]]),links:NETWORK.links.filter(l=>small[l[0]]&&small[l[2]])};
@@ -63,7 +63,7 @@ order.forEach((n,i)=>n.t0=i?1+(FULL-5)*(i/N.length)**.72:0);
 const busy=N.filter(n=>outs(n).length>(small?0:2));
 
 // ---- State
-const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still||small?1e3:0,last=0,raf=0,next=.4;
+const cv=$('net'),cx=cv.getContext('2d');let W=0,H=0,yaw=.5,pitch=-.12,vel=0,paused=still,hover=null,sel=null,grp=null,route=null,lit=null,timers=[],ty=null,tp=null,zoom=1,tz=1,open=0,slow=0,avg=16,pulses=[],T=0,age=still?1e3:0,active=!small,held=0,last=0,raf=0,next=.4;
 function size(){W=cv.clientWidth;H=cv.clientHeight;const d=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt([3.6e6,2.2e6,0][slow]/(W*H||1))));cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);kick()}
 
 // ---- Signals travel along an axon from the first term to the second. A neuron that receives a signal fires at once:
@@ -77,11 +77,12 @@ function spread(n){fire(n);n.links.forEach(e=>{if(e.b===n)send(e)})}
 function arrive(p){const n=p.to;n.a=Math.max(n.a,.6);if(!p.back)p.e.on=1;if(!route&&!(n.rest>0))fire(n,p.e)}
 
 // Lower numbers are slower.
+const STAY=18; // Seconds that each small network is shown
 const DRIFT=.15,TURN=.004,SIGNAL=.2;
 const FLASH=1.3; // How strongly a neuron lights up when a signal reaches it. Lower is dimmer.
 function step(dt){
- T+=dt*DRIFT;age+=dt*(sel||route||grp?9:1); // Growth finishes quickly when someone explores
- if(small)yaw=-.15+.1*Math.sin(T*1.5);else if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
+ T+=dt*DRIFT;age+=dt*(sel||route||grp?9:small?6:1);if(small&&(held+=dt)>STAY){held=0;o.done()} // Growth finishes quickly when someone explores
+ if(small)yaw=.08*Math.sin(T*1.5);else if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
  N.forEach(n=>{n.rest-=dt;n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
  pulses.forEach(p=>p.t+=dt*SIGNAL*p.v);const come=pulses.filter(p=>p.t>=1);pulses=pulses.filter(p=>p.t<1);come.forEach(arrive); // The signals that a neuron sends on join the list after it is cleared
  if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<(small?3:grp?6:14)){const S=(grp?[...lit].filter(n=>n.links.some(shown)):busy).filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
@@ -89,11 +90,12 @@ function step(dt){
 // The network is stretched to fill the window. Each neuron keeps its natural shape.
 let RX,RY,RN,U,CX,CY,cyw,syw,cp,sp;
 const turn=p=>{const x=p[0]*cyw+p[2]*syw,z=-p[0]*syw+p[2]*cyw;return[x,p[1]*cp-z*sp,p[1]*sp+z*cp]};
-function proj(p){const[x,y,z]=turn(p),s=3.4/(3.4-z),u=x*s,v=y*s,m=1+.42*Math.min(1,Math.abs(u*v)*2);return{x:CX+u*m*RX,y:CY-v*m*RY,z,s}}
+function proj(p){const[x,y,z]=turn(p),s=3.4/(3.4-z),u=x*s,v=y*s,m=small?1:1+.42*Math.min(1,Math.abs(u*v)*2);return{x:CX+u*m*RX,y:CY-v*m*RY,z,s}}
 function near(n,o){const x0=o[0]*n.cs+o[2]*n.sn,z0=o[2]*n.cs-o[0]*n.sn,[x,y,z]=turn([x0,o[1],z0]),s=3.4/(3.4-n.q.z-z);return{x:n.q.x+x*s*RN,y:n.q.y-y*s*RN,s,z}}
 // Each neuron drifts along its own slow, wandering course. Close neighbors ease apart.
+const ROAM=small?.05:.105; // How far the neurons wander
 function drift(){
- N.forEach(n=>{n.w=n.p.map((v,q)=>v+.105*Math.sin(T*n.sp[q]+n.ph[q])+.05*Math.sin(T*n.sp[q+3]*1.9+n.ph[q+3]));const a=T*n.spin+.22*Math.sin(T*.31+n.ph[6]);n.cs=Math.cos(a);n.sn=Math.sin(a)});
+ N.forEach(n=>{n.w=n.p.map((v,q)=>v+ROAM*Math.sin(T*n.sp[q]+n.ph[q])+ROAM*.48*Math.sin(T*n.sp[q+3]*1.9+n.ph[q+3]));const a=T*n.spin+.22*Math.sin(T*.31+n.ph[6]);n.cs=Math.cos(a);n.sn=Math.sin(a)});
  for(let i=0;i<N.length;i++)for(let j=0;j<i;j++){const a=N[i].w,b=N[j].w,d=add(a,b,-1),r=Math.hypot(...d);if(r<.24&&r>1e-4){const f=(.24-r)*.45/r;for(let q=0;q<3;q++){a[q]+=d[q]*f;b[q]-=d[q]*f}}}}
 function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==w||fog.height!==h){fog.width=w;fog.height=h}fx.clearRect(0,0,w,h);fx.lineCap='round';
  for(const f of FAR){const x0=(f.x+.03*Math.sin(T*f.sp+f.ph))*w,y0=(f.y+.03*Math.cos(T*f.sp*.8+f.ph))*h,R=RN*f.k*1.35/k,a=f.ph+T*.03,ca=Math.cos(a),sa=Math.sin(a);fx.strokeStyle=fx.fillStyle=G[f.n.g].color;fx.globalAlpha=.2*b*f.k;
@@ -101,7 +103,7 @@ function backdrop(b){const k=7,w=Math.ceil(W/k),h=Math.ceil(H/k);if(fog.width!==
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalAlpha=1;cx.drawImage(fog,0,0,w*k,h*k)}
 
 function draw(){
- cx.clearRect(0,0,W,H);const wd=W>1000,o=open;CX=wd?W/2-180*o:W/2;CY=wd?H/2:H*(.5-.2*o);RX=(wd?W-360*o-230*o:W*.96)*.5*zoom*(wd?1:1-.12*o);RY=H*.48*zoom*(wd?1-.24*o:1-.55*o);RN=Math.sqrt(W*H)*.42*Math.sqrt(zoom)*(wd?1:1-.15*o);U=RN/345;if(small){RX=W*.385;RY=H*.35;RN=Math.sqrt(W*H)*.74;U=RN/345;pitch=0}cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
+ cx.clearRect(0,0,W,H);const wd=W>1000,o=open;CX=wd?W/2-180*o:W/2;CY=wd?H/2:H*(.5-.2*o);RX=(wd?W-360*o-230*o:W*.96)*.5*zoom*(wd?1:1-.12*o);RY=H*.48*zoom*(wd?1-.24*o:1-.55*o);RN=Math.sqrt(W*H)*.42*Math.sqrt(zoom)*(wd?1:1-.15*o);U=RN/345;if(small){RX=W*.395;RY=H*.37;CY+=8;RN=Math.sqrt(W*H)*.7;U=RN/345;pitch=0}cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
  // The network grows in: cell bodies, then dendrites, then axons.
  const part=(g,a,z)=>{const t=Math.max(0,Math.min(1,(g-a)/(z-a)));return 1-(1-t)**3},big=.72+.28*part(age,0,FULL+2);RX*=big;RY*=big;
  N.forEach(n=>n.g1=Math.max(0,Math.min(1,(age-n.t0)/3.4)));E.forEach(e=>e.g1=Math.max(0,Math.min(1,(age-Math.max(e.a.t0,e.b.t0)-.7)/3.2)));
@@ -168,7 +170,7 @@ function loop(t){
  if(age>6&&raw<200){avg+=(raw-avg)*.03;if(avg>90)lighter()}
  draw();
  // size() may already have asked for the next frame. A second request would start a second loop.
- if(!raf&&inView&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
+ if(!raf&&inView&&active&&(!paused||moving||drag))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 
 // ---- Choosing
@@ -210,12 +212,22 @@ const zoomBy=f=>{tz=Math.max(.6,Math.min(2.4,tz*f));kick()};$('in').onclick=()=>
 $('way').onclick=()=>paths(true);$('reset').onclick=()=>{clear();tz=1;ty=.5;tp=-.12;pulses=[];kick()};
 const label=()=>$('pause').textContent=paused?'Play':'Pause';$('pause').onclick=()=>{paused=!paused;label();kick();dispatchEvent(new CustomEvent('networkpause',{detail:paused}))};label();
 new IntersectionObserver(s=>{inView=s[s.length-1].isIntersecting;if(inView)kick();else if(avg>27)lighter()},{rootMargin:'-1px'}).observe(cv);new ResizeObserver(()=>{size();blocked()}).observe(cv);size();document.fonts&&document.fonts.load('600 13px Manrope').then(kick);
-if(small){addEventListener('networkpause',e=>{paused=e.detail;kick()});if(o.paused)paused=true;yaw=-.15}
-else window.__net={get paused(){return paused},fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
+if(small){addEventListener('networkpause',e=>{paused=e.detail;if(active)kick()});if(o.paused)paused=true;yaw=0;
+ return{show(v){active=v;held=0;if(v){age=paused?1e3:0;pulses=[];kick()}}}}
+window.__net={get paused(){return paused},fire,get N(){return N},get E(){return E},live:()=>pulses,grow:v=>{age=v},get age(){return age}};
 }
 network(NETWORK);
-// The small network beside What is complexity? Each term has its place (left to right, bottom to top, back to front) and, if needed, the side of its label (0 right, 1 left, 2 above, 3 below).
-// It is set up only when someone scrolls near it.
-{const canvas=document.getElementById('small');if(canvas)new IntersectionObserver((s,w)=>{if(!s.some(x=>x.isIntersecting))return;w.disconnect();network(NETWORK,{canvas,paused:window.__net.paused,small:{
- system:[[-.5,.66,.1]],elements:[[-.92,.22,-.4]],relationships:[[-.28,.27,.1]],interdependence:[[.32,.74,-.3]],unintended:[[.74,.4,0],3],feedback:[[.24,.06,.35]],
- systemsthinking:[[-.42,-.2,.5]],perspectives:[[-.85,-.6,-.1]],scenario:[[-.25,-.76,.1]],uncertainty:[[.2,-.5,-.2]],learning:[[.72,-.16,.1]],adaptation:[[.66,-.68,.1]]}})},{rootMargin:'300px'}).observe(canvas)}
+// Beside What is complexity?, three small networks take turns, one for each category. Choosing one keeps it in view.
+// Each term has its place (left to right, bottom to top, back to front) and the side where its label is tried first (0 right, 1 left, 2 above, 3 below).
+// They are set up only when someone scrolls near them.
+{const PLACES={
+ structure:{system:[[-0.14,-0.58,0.1],3],elements:[[-0.49,-0.96,-0.3],1],relationships:[[-0.57,-0.39,0.25],2],network:[[-0.23,0,0],2],modularity:[[0.36,0.14,-0.15],0],boundary:[[0.17,-1,0.35],2],scale:[[0.68,-0.8,0.1],0],hierarchy:[[0.42,-0.36,-0.3],0],diversity:[[-0.72,0.92,0.25],0],interdependence:[[-0.92,0.2,0],2],resilience:[[-0.02,0.86,-0.15],2],robustness:[[0.66,0.62,0.35],3]},
+ dynamics:{feedback:[[-0.1,0.03,0.1],3],reinforcing:[[0.6,0.12,-0.3],2],balancing:[[-0.28,0.55,0.25],2],nonlinearity:[[0.07,-0.51,0],3],tipping:[[0.54,-0.55,-0.15],2],transformation:[[1,-0.57,0.35],3],emergence:[[0.32,1,0.1],1],selforg:[[0.18,0.47,-0.3],0],learning:[[-0.4,-0.43,0.25],2],adaptation:[[-0.3,-1,0],2],delay:[[-0.6,0.1,-0.15],1],unintended:[[-1,0.38,0.35],3]},
+ analysis:{systemsthinking:[[-0.69,0.43,0.1],2],mental:[[0.01,0.62,-0.3],3],leverage:[[-1,0.87,0.25],0],causes:[[0.35,1,0],3],wicked:[[0.8,0.41,-0.15],2],perspectives:[[0.37,0.28,0.35],1],scenario:[[-0.1,0.08,0.1],3],uncertainty:[[0.24,-0.29,-0.3],3],simulation:[[-0.35,-0.4,0.25],1],interdisc:[[1,-0.11,0],3],multimethod:[[0.63,-0.54,-0.15],3],netanalysis:[[0.35,-1,0.35],3]}};
+const box=document.getElementById('trio');if(box)new IntersectionObserver((s,w)=>{if(!s.some(x=>x.isIntersecting))return;w.disconnect();
+ const stage=box.querySelector('.stage'),bar=box.querySelector('.turns'),nets=[];let now=-1,turning=true;
+ const go=i=>{if(i===now)return;const old=nets[now];now=i;if(old){old.canvas.classList.remove('on');setTimeout(()=>{if(nets[now]!==old)old.net.show(false)},700)}
+  if(!nets[i]){const canvas=document.createElement('canvas'),g=NETWORK.groups[i];canvas.setAttribute('role','img');canvas.setAttribute('aria-label','A small network of terms about '+g[1]+': '+Object.keys(PLACES[g[0]]).map(id=>NETWORK.terms.find(t=>t[0]===id)[1]).join(', '));stage.append(canvas);
+   nets[i]={canvas,net:network(NETWORK,{canvas,small:PLACES[g[0]],paused:window.__net.paused,done:()=>{if(turning)go((now+1)%3)}})};canvas.offsetWidth}
+  nets[i].canvas.classList.add('on');nets[i].net.show(true);[...bar.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+ NETWORK.groups.forEach(([,name,c,,icon],i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg><span></span>';b.firstChild.style.color=c;b.lastChild.textContent=name;b.onclick=()=>{turning=false;go(i)};bar.append(b)});go(0)},{rootMargin:'100px'}).observe(box)}
