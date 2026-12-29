@@ -20,7 +20,7 @@ The drawing is a metaphor, and the moving signals are not measurements. The conn
 
 ## Adding a project
 
-Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field, and activity. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
+Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field, and activity. If the project has a new page, add its address to `sitemap.xml`. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
 
 ## Files
 
@@ -35,6 +35,8 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `green-stormwater-infrastructure/`, `ukraine-unpiloted-systems/` | Pages of projects that have no site of their own, each at a short address: lowercase words joined by hyphens |
 | `about/`, `programs/`, `website/` | Lead earlier addresses to their new places |
 | `404.html` | Shown at addresses that do not exist |
+| `sitemap.xml` | Lists the pages and tools for search engines. Add a line for each new one |
+| `robots.txt` | Lets search engines read the whole site and points them to the sitemap |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
 | `newsletter/thank-you/index.html` | Shown after a signup, once its address is set as the thank-you page in Mailchimp |
 | `share.jpg` | The picture shown when someone shares a link to the site. The pages name its full address, so change that if the site moves |
