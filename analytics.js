@@ -1,4 +1,5 @@
-// Counts visits with Google Analytics. Every page of the site and every tool loads this one file.
+// Counts visits with Google Analytics. Every page of the site and every tool loads this one file,
+// except No-Look Hoops, which is a game for children.
 // ID is the Measurement ID of the web data stream in Google Analytics. While it is empty, nothing is
 // loaded, stored, or shown.
 (() => {

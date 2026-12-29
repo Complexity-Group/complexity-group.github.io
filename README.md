@@ -35,7 +35,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `green-stormwater-infrastructure/`, `ukraine-unpiloted-systems/` | Pages of projects that have no site of their own, each at a short address: lowercase words joined by hyphens |
 | `about/`, `programs/`, `website/` | Lead earlier addresses to their new places |
 | `privacy/index.html` | The Privacy page: what Google Analytics collects, and a button to turn it off |
-| `analytics.js` | Counts visits with Google Analytics, on this site and in the tools. Set `ID` to the Measurement ID. Visitors in Europe are asked first |
+| `analytics.js` | Counts visits with Google Analytics, on this site and in the tools. It is left out of No-Look Hoops on purpose, because that game is for children. Set `ID` to the Measurement ID. Visitors in Europe are asked first |
 | `404.html` | Shown at addresses that do not exist |
 | `sitemap.xml` | Lists the pages and tools for search engines. Add a line for each new one |
 | `robots.txt` | Lets search engines read the whole site and points them to the sitemap |
