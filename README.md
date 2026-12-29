@@ -1,6 +1,6 @@
 # Harness Complexity → Accelerate Sustainability
 
-**Live page:** https://complexity-group.github.io/website/
+**Live page:** https://www.complexitygroup.org/
 
 The home page of Complexity Group. It opens with a living network behind the headline, followed by who we are, the global challenges, the projects with links to their own pages, our approach, why complexity matters, about, and how to get involved.
 
@@ -32,6 +32,8 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `app.js` | Draws the opening network and the three small ones that take turns in Understanding complexity (their terms and places are at the end of the file). It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all five |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
+| `programs/` | Pages of projects that have no site of their own. The rest of this folder, and `about/`, only lead addresses of the earlier site to their new places |
+| `404.html` | Shown at addresses that do not exist |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
 | `newsletter/thank-you/index.html` | Shown after a signup, once its address is set as the thank-you page in Mailchimp |
 | `share.jpg` | The picture shown when someone shares a link to the site. The pages name its full address, so change that if the site moves |
@@ -42,7 +44,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 ## How to cite
 
-Complexity Group. (2026). *Harness Complexity → Accelerate Sustainability* [Interactive visualization]. https://complexity-group.github.io/website/
+Complexity Group. (2026). *Harness Complexity → Accelerate Sustainability* [Interactive visualization]. https://www.complexitygroup.org/
 
 ## Research methods disclosure
 
