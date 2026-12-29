@@ -32,7 +32,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `app.js` | Draws the opening network and the three small ones that take turns in Understanding complexity (their terms and places are at the end of the file). It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all five |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
-| `projects/` | Pages of projects that have no site of their own, each at a short address: lowercase words joined by hyphens |
+| `green-stormwater-infrastructure/`, `ukraine-unpiloted-systems/` | Pages of projects that have no site of their own, each at a short address: lowercase words joined by hyphens |
 | `about/`, `programs/` | Lead addresses of the earlier site to their new places |
 | `404.html` | Shown at addresses that do not exist |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
