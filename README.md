@@ -29,11 +29,13 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `index.html` | The page: header and menu, headline, all sections, and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations`, or `thinking` |
 | `photos/` | The photos in About and Our Approach, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors, and connections of the network |
-| `app.js` | Draws the network. It uses no outside libraries |
-| `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all four |
+| `app.js` | Draws the opening network and the three small ones that take turns in Understanding complexity (their terms and places are at the end of the file). It uses no outside libraries |
+| `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all five |
 | `donate/index.html` | The Donate page. Its button leads to PayPal, where the payment takes place |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
-| `projects.js` | Filters the projects, and shows a project's description beside the list when someone points at it |
+| `newsletter/thank-you/index.html` | Shown after a signup, once its address is set as the thank-you page in Mailchimp |
+| `share.jpg` | The picture shown when someone shares a link to the site. The pages name its full address, so change that if the site moves |
+| `projects.js` | Filters the projects, and shows a project's description beside the list: the first project's, until someone points at another |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
 | `styles.css` | Type, colors, and layout |
