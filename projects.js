@@ -5,10 +5,10 @@ const $=id=>document.getElementById(id),rows=[...document.querySelectorAll('#pro
 const show=(li,first)=>{const name=document.createElement('p'),text=document.createElement('p'),hint=document.createElement('p'),about=li.querySelector('.what p');name.className='name';name.textContent=li.querySelector('h3').firstChild.textContent.trim();text.textContent=about?about.textContent:li.querySelector('.field').textContent+' · '+li.querySelector('.act').textContent;hint.className='hint';hint.textContent=first?'Point at any project to preview it.':li.querySelector('a')?'Select the project to open it.':'';$('preview').replaceChildren(name,text,hint)};
 rows.forEach(li=>{li.addEventListener('pointerenter',()=>show(li));li.addEventListener('focusin',()=>show(li))});
 
-// A project's activity is the text in its last column. Its challenge, if it has one, is in data-challenge.
+// A project's activity is the text in its last column. Its challenges are in data-challenge, separated by spaces.
 const chosen={activity:'',challenge:''};
 function filter(){
- rows.forEach(li=>{li.hidden=!!(chosen.activity&&li.querySelector('.act').textContent!==chosen.activity||chosen.challenge&&li.dataset.challenge!==chosen.challenge)});
+ rows.forEach(li=>{li.hidden=!!(chosen.activity&&li.querySelector('.act').textContent!==chosen.activity||chosen.challenge&&!(li.dataset.challenge||'').split(' ').includes(chosen.challenge))});
  const first=rows.find(li=>!li.hidden);$('none').hidden=!!first;
  // Until someone points at a project, the first one in the list is described
  if(first)show(first,true);else $('preview').replaceChildren();
