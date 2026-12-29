@@ -3,7 +3,7 @@
 // ID is the Measurement ID of the web data stream in Google Analytics. While it is empty, nothing is
 // loaded, stored, or shown.
 (() => {
-  const ID = "G-8M03SBKKCM";
+  const ID = "G-RSWZWQ2L4X";
   const HOST = "www.complexitygroup.org"; // copies of the pages at other addresses are not counted
   const KEY = "cg-analytics"; // the visitor's choice, "yes" or "no", kept in their browser
   if (!/^G-[A-Z0-9]+$/.test(ID) || location.hostname !== HOST) return;
