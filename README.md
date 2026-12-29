@@ -20,14 +20,14 @@ The drawing is a metaphor, and the moving signals are not measurements. The conn
 
 ## Adding a project
 
-Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field, and activity. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
+Copy one `<li>` in the projects list in `index.html`, then change its number, link, title, description, field, and activity. If the project has a new page, add its address to `sitemap.xml`. After changing a script or the style sheet, change the `?v=` value in `index.html` so that browsers load the new files.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The page: header and menu, headline, all sections, and the footer. To link a project to challenges, set `data-challenge` on its row to `economies`, `populations`, `thinking`, or several of them separated by spaces, and update the number of related projects under Global challenges |
-| `photos/` | The photos in About and Our Approach, including the boards |
+| `photos/` | The photos in About and Approach, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors, and connections of the network |
 | `app.js` | Draws the opening network and the three small ones that take turns in Understanding complexity (their terms and places are at the end of the file). It uses no outside libraries |
 | `contact/index.html` | The Contact page. The header and footer are repeated on every page, so change them in all five |
@@ -35,6 +35,8 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `green-stormwater-infrastructure/`, `ukraine-unpiloted-systems/` | Pages of projects that have no site of their own, each at a short address: lowercase words joined by hyphens |
 | `about/`, `programs/`, `website/` | Lead earlier addresses to their new places |
 | `404.html` | Shown at addresses that do not exist |
+| `sitemap.xml` | Lists the pages and tools for search engines. Add a line for each new one |
+| `robots.txt` | Lets search engines read the whole site and points them to the sitemap |
 | `newsletter/index.html` | The Newsletter page. Its form sends the entry to the Mailchimp list |
 | `newsletter/thank-you/index.html` | Shown after a signup, once its address is set as the thank-you page in Mailchimp |
 | `share.jpg` | The picture shown when someone shares a link to the site. The pages name its full address, so change that if the site moves |
@@ -57,4 +59,4 @@ GNU General Public License v3.0. See `LICENSE`. The Newsreader and Manrope fonts
 
 The Complexity Group name and logo (`logo.svg`, `icon.svg` and `icon.png`) are not covered by this license and may not be used without permission.
 
-The photos in Our Approach are from Unsplash, under the [Unsplash License](https://unsplash.com/license): `paths.jpg` by [Jens Lelie](https://unsplash.com/photos/two-roads-between-trees-u0vgcIOQG08), `riverbank.jpg` by [The Tampa Bay Estuary Program](https://unsplash.com/photos/a-group-of-people-standing-next-to-a-river-CxL29J-aM5E), and `greenhouse.jpg` by [Luba Glazunova](https://unsplash.com/photos/adults-and-children-crafting-at-tables-with-plants-ukTZrFNqCXU).
+The photos in Approach are from Unsplash, under the [Unsplash License](https://unsplash.com/license): `paths.jpg` by [Jens Lelie](https://unsplash.com/photos/two-roads-between-trees-u0vgcIOQG08), `riverbank.jpg` by [The Tampa Bay Estuary Program](https://unsplash.com/photos/a-group-of-people-standing-next-to-a-river-CxL29J-aM5E), and `greenhouse.jpg` by [Luba Glazunova](https://unsplash.com/photos/adults-and-children-crafting-at-tables-with-plants-ukTZrFNqCXU).
