@@ -26,7 +26,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 | File | What it is |
 |---|---|
-| `index.html` | The page: header and menu, headline, all sections, and the footer. To link a project challenge, set `data-challenge` on its row to `economies`, `populations`, or `thinking` |
+| `index.html` | The page: header and menu, headline, all sections, and the footer. To link a project to challenges, set `data-challenge` on its row to `economies`, `populations`, `thinking`, or several of them separated by spaces, and update the number of related projects under Global challenges |
 | `photos/` | The photos in About and Our Approach, including the boards |
 | `terms-complexity.js` | The terms, definitions, groups, colors, and connections of the network |
 | `app.js` | Draws the opening network and the three small ones that take turns in Understanding complexity (their terms and places are at the end of the file). It uses no outside libraries |
