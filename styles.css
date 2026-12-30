@@ -184,3 +184,12 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 .story dl>div:first-child{border-top:0}.story dd a{color:inherit;text-underline-offset:3px}
 /* Privacy page */
 .story .right h2{margin:0 0 10px;font-size:1.72rem;line-height:1.18;letter-spacing:-.018em}.story .right h2+p{margin:0 0 34px}#analytics-choice{margin:0 0 40px}#analytics-choice .pay{margin-top:16px}.end .ein[href]{margin-left:12px;text-decoration:underline;text-underline-offset:3px}
+
+/* The energy system project: a wide picture, and tools shown inside the page */
+.story-lead.long h1{font-size:clamp(2rem,3.5vw,3.1rem);max-width:19em}
+.banner{margin-bottom:44px}.banner img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+.tool{margin-bottom:var(--gap);scroll-margin-top:24px}.tool-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 40px;align-items:end;padding:0 30px 22px}.tool-head h2{grid-column:1/-1;margin:0;text-wrap:balance;font-weight:400;font-size:clamp(2rem,3.4vw,2.7rem);line-height:1.1;letter-spacing:-.025em}.tool-head p{margin:0;max-width:36em;font-size:1.06rem;line-height:1.5;color:var(--ink2)}.tool-head a{font:600 .9rem/1.5 var(--sans);color:var(--ink);text-underline-offset:4px}
+.tool iframe{display:block;width:100%;height:min(780px,88vh);min-height:560px;border:1px solid var(--rule);background:var(--page)}.tool-back{margin-bottom:var(--gap);padding:0 30px;font-size:1.12rem}.tool-back a{color:var(--ink)}
+@media(max-width:700px){.tool-head{grid-template-columns:minmax(0,1fr);padding-inline:14px}.tool iframe{height:78vh;min-height:480px}.tool-back{padding-inline:14px}}
+.team{border:1px solid var(--rule);padding:var(--pad) 30px}.team ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px 16px}.team li{white-space:normal}
+@media(max-width:1000px){.team ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}@media(max-width:700px){.team{padding-inline:14px}.team ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
