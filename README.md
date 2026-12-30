@@ -45,6 +45,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `projects.js` | Filters the projects, and shows a project's description beside the list: the first project's, until someone points at another |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
+| `favicon.ico` | The same symbol, which browsers use on any page of the site that does not name an icon |
 | `styles.css` | Type, colors, and layout |
 
 ## How to cite
@@ -59,6 +60,6 @@ During the preparation of this page, Complexity Group used Claude (Claude Opus 5
 
 GNU General Public License v3.0. See `LICENSE`. The Newsreader and Manrope fonts are under the SIL Open Font License 1.1.
 
-The Complexity Group name and logo (`logo.svg`, `icon.svg` and `icon.png`) are not covered by this license and may not be used without permission.
+The Complexity Group name and logo (`logo.svg`, `icon.svg`, `icon.png` and `favicon.ico`) are not covered by this license and may not be used without permission.
 
 The photos in Approach are from Unsplash, under the [Unsplash License](https://unsplash.com/license): `paths.jpg` by [Jens Lelie](https://unsplash.com/photos/two-roads-between-trees-u0vgcIOQG08), `riverbank.jpg` by [The Tampa Bay Estuary Program](https://unsplash.com/photos/a-group-of-people-standing-next-to-a-river-CxL29J-aM5E), and `greenhouse.jpg` by [Luba Glazunova](https://unsplash.com/photos/adults-and-children-crafting-at-tables-with-plants-ukTZrFNqCXU).
