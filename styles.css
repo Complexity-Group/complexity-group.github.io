@@ -193,7 +193,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 @media(min-width:801px){#timeline iframe{height:calc(100vh - 66px);min-height:600px;scroll-margin-top:64px}}
 .tool-back{margin-bottom:var(--gap);padding:0 30px;font-size:1.12rem}.tool-back a{color:var(--ink)}
 @media(max-width:700px){.tool-head{grid-template-columns:minmax(0,1fr);padding-inline:14px}.tool iframe{width:calc(100% - 28px);margin-inline:14px;height:78vh;min-height:480px}.tool-back{padding-inline:14px}}
-.team{padding:var(--pad) 30px}.team ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px 16px}.team li{white-space:normal}
+.team{padding:var(--pad) 30px}.team ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:32px 16px}.team li{white-space:normal}
 @media(max-width:1000px){.team ul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}@media(max-width:700px){.team{padding-inline:14px}.team ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Back to top: under the right corner of each frame, in the space between sections. Side-by-side sections have it inside the frame */
