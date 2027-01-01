@@ -56,7 +56,7 @@ Complexity Group. (2026). *Harness Complexity → Accelerate Sustainability* [In
 
 ## Research methods disclosure
 
-During the preparation of this page, Complexity Group used Claude (Claude Opus 5.6, Anthropic) to assist with choosing the terms and connections, drafting the definitions, designing the page layout and network, and writing the HTML, CSS, and JavaScript code. After using this tool, Complexity Group reviewed, edited, and validated all code and outputs and takes full responsibility for the final product.
+Complexity Group used Claude (Opus 5.6, Anthropic) to create the current 2.0 version of the webpage.
 
 ## License
 
