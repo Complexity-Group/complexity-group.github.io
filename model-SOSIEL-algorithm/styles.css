@@ -113,6 +113,10 @@ input[type=search]:focus-visible,select:focus-visible{outline:3px solid var(--fo
 @media(max-width:760px){.up{right:20px}}
 @media print{.up{display:none}}
 
+/* People in a row. Someone without a photo gets a circle with their initials */
+ul.team{display:grid;grid-template-columns:repeat(3,minmax(0,170px));gap:20px 12px;margin:3px 0 20px}.team li{min-width:0}.team a{white-space:normal;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.face{display:inline-grid;vertical-align:top;place-items:center;width:88px;height:88px;border:1px solid var(--rule);border-radius:50%;margin:0 auto 9px;font-size:1.5rem;color:var(--ink2)}
+
 /* Site header, stacked above the page's own bar */
 .site{position:sticky;top:0;z-index:6;height:63px;background:linear-gradient(90deg,transparent,var(--rule) 12%,var(--rule) 88%,transparent) bottom/100% 1px no-repeat,var(--page)}
 .site-in{--edge:max(20px,(100vw - 1216px)/2);margin:0 var(--edge);position:relative;display:flex;justify-content:space-between;height:62px;border-left:1px solid var(--rule)}
@@ -133,7 +137,7 @@ input[type=search]:focus-visible,select:focus-visible{outline:3px solid var(--fo
 @media(max-height:480px){.site{position:relative}}
 @media print{.site,.site-skip{display:none}}
 /* The page bar scrolls away under the site header, as on complexitykids.org/books.html */
-.top{position:static}
+.top{position:relative}
 .top nav a{height:54px}
 html{scroll-padding-top:63px}main [id][id]{scroll-margin-top:0!important}
 @media(max-width:860px){html{scroll-padding-top:105px}}
