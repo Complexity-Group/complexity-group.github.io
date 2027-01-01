@@ -80,11 +80,11 @@ function arrive(p){const n=p.to;n.a=Math.max(n.a,.6);if(!p.back)p.e.on=1;if(!rou
 // Lower numbers are slower.
 const STAY=18; // Seconds that each small network is shown
 const DRIFT=.15,TURN=.004,SIGNAL=.2;
-const FLASH=1.3; // How strongly a neuron lights up when a signal reaches it. Lower is dimmer.
+const FLASH=.7; // How strongly a neuron lights up when a signal reaches it. Lower is dimmer.
 function step(dt){
  T+=dt*DRIFT;age+=dt*(sel||route||grp?9:small?6:1);if(small&&!sel&&(held+=dt)>STAY){held=0;o.done()} // Growth finishes quickly when someone explores
  if(small)yaw=.08*Math.sin(T*1.5);else if(!drag){yaw+=(ty===null&&!sel&&!route?dt*TURN:0)+vel;vel*=.93}
- N.forEach(n=>{n.rest-=dt;n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*4))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
+ N.forEach(n=>{n.rest-=dt;n.a*=Math.exp(-dt*1.3);n.e+=(n.a-n.e)*(1-Math.exp(-dt*1.8))});E.forEach(e=>e.on*=Math.exp(-dt*2.5));
  pulses.forEach(p=>p.t+=dt*SIGNAL*p.v);const come=pulses.filter(p=>p.t>=1);pulses=pulses.filter(p=>p.t<1);come.forEach(arrive); // The signals that a neuron sends on join the list after it is cleared
  if(age>4&&(next-=dt)<0){next=2+Math.random()*2.5;if(sel){spread(sel);next=6}else if(!route&&pulses.length<(small?3:grp?6:14)){const S=(grp?[...lit].filter(n=>n.links.some(shown)):busy).filter(n=>n.g1===1&&!(n.rest>0));if(S.length)fire(S[Math.random()*S.length|0])}}
 }
@@ -156,9 +156,10 @@ function labels(){
   const spots=[[n.q.x+r,n.q.y],[n.q.x-r-w,n.q.y],[n.q.x-w/2,n.q.y-r-h],[n.q.x-w/2,n.q.y+r+h]],now=n.side||0,tryAt=[now,0,1,2,3];let ok=null,side=now;
   if(small)for(const k of[2,3])spots[k][0]=Math.max(8,Math.min(W-w-8,spots[k][0])); // In a small space, labels above and below stay inside the frame
   for(const k of tryAt){const[x,y]=spots[k],B=[x-3,y-h,x+w+3,y+h];if(B[0]<x0||B[2]>W-x0||B[1]<4||B[3]>H-4||boxes.some(o=>hit(B,o))||body.some(o=>o[4]!==n&&hit(B,o)))continue;ok=[x,y];side=k;boxes.push(B);break}
+  if(ok)n.crowd=0;else if(!paused&&n.la>.5&&(n.crowd=(n.crowd||0)+1)<90){const[x,y]=spots[now],B=[x-3,y-h,x+w+3,y+h];if(!(B[0]<x0||B[2]>W-x0||B[1]<4||B[3]>H-4||blocks.some(o=>hit(B,o)))){ok=[x,y];side=now;boxes.push(B)}} // A label that is crowded for a moment stays where it is, so that it does not blink
   n.shown=!!ok;n.box=ok&&boxes[boxes.length-1];
   // A label fades out before it moves to another side, and one that had no room waits a moment before it returns
-  if(paused||big){n.side=side;n.la=ok?1:0}else{n.hold=ok?Math.max(0,(n.hold||0)-1):40;if(ok&&!n.hold&&!(n.la>.05))n.side=side;const up=ok&&!n.hold&&side===n.side;n.la=(n.la||0)+((up?1:0)-(n.la||0))*(up?.1:.15)}
+  if(paused||big){n.side=side;n.la=ok?1:0}else{n.hold=ok?Math.max(0,(n.hold||0)-1):150;if(ok&&!n.hold&&!(n.la>.05))n.side=side;const up=ok&&!n.hold&&side===n.side;n.la=(n.la||0)+((up?1:0)-(n.la||0))*(up?.05:.06)}
   if(n.la<.03)continue;const spot=spots[n.side||0];
  
   cx.globalAlpha=b*n.la*(big||lit?1:Math.max(.66,Math.min(1,.86+.4*n.q.z)));cx.lineWidth=5;cx.strokeStyle='rgba(235,232,225,.9)';cx.strokeText(n.name,...spot);cx.fillStyle='#22211d';cx.fillText(n.name,...spot)}}
