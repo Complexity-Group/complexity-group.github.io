@@ -46,6 +46,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 | `newsletter/thank-you/index.html` | Shown after a signup, once its address is set as the thank-you page in Mailchimp |
 | `share.jpg` | The picture shown when someone shares a link to the site. The pages name its full address, so change that if the site moves |
 | `projects.js` | Filters the projects, and shows a project's description beside the list: the first project's, until someone points at another |
+| `more.js` | Folds some of the home page on phones, behind Show buttons |
 | `logo.svg` | The Complexity Group symbol, used in the header |
 | `icon.svg`, `icon.png` | The symbol without its ring, used as the browser tab icon. The PNG is for browsers that do not support SVG icons |
 | `favicon.ico` | The same symbol, which browsers use on any page of the site that does not name an icon |

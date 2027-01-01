@@ -209,3 +209,8 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 
 /* Findings near the top of the home page */
 #findings{padding-top:var(--open)}#findings .card h3{margin-top:16px}#findings .say{flex:1;padding-bottom:var(--pad)}.read{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -30px;padding:15px 30px;border-top:1px solid var(--rule);font:600 .82rem/1.3 var(--sans);color:var(--ink);text-decoration:none}@media(max-width:700px){.read{margin-inline:-14px;padding-inline:14px}}
+
+/* Folded parts of the home page on phones (more.js) */
+.unfold{display:none}
+@media screen and (max-width:700px){.fold.shut{display:none!important}.unfold{display:block;width:100%;min-height:48px;padding:12px 14px;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink);font:600 .88rem/1.3 var(--sans);text-align:left;cursor:pointer}#approach .card img{display:none}#approach .kind{margin-top:0}}
+@media screen and (max-width:700px){main>section>.unfold{width:calc(100% - 24px);margin:0 12px;border:1px solid var(--rule)}}
