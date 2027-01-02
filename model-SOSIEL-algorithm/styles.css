@@ -167,3 +167,8 @@ html{scroll-padding-top:63px}main [id][id]{scroll-margin-top:0!important}
 
 /* Long web addresses wrap on narrow phones */
 a[href^="https://doi.org/"]{overflow-wrap:anywhere}
+/* One edge for the header, page bar, content and footer, so their vertical lines meet at every width */
+:root{--edge:max(20px,(100vw - 1216px)/2)}.w,.frame,.bar{max-width:none;margin:0 var(--edge)}
+@media(max-width:760px){.frame,.bar{border-left:1px solid var(--rule);border-right:1px solid var(--rule)}}
+@media(max-width:700px){:root{--edge:12px}.w,.hd,.bd,footer dt,footer dd{padding-left:14px;padding-right:14px}.kpi{padding-left:14px;padding-right:14px}.up{right:14px}}
+@media(max-width:360px){mark,h1,h2{white-space:normal;overflow-wrap:break-word}footer dd a{overflow-wrap:anywhere}}
