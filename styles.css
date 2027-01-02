@@ -157,7 +157,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 @media(max-width:560px){#network{min-height:680px}}
 /* Sections of the home page follow the same rules: number and label, title at left, and a short introduction at right, then one frame.
    Lines only separate items of the same kind. Items have one heading size (1.72rem) and one text size (1.06rem). */
-.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cells.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cells+.cells{border-top:1px solid var(--rule)}.cells>div{padding:var(--pad) 30px}.cells>div+div{border-left:1px solid var(--rule)}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cells.three{grid-template-columns:repeat(3,minmax(0,1fr))}.cells~.cells{border-top:1px solid var(--rule)}.cells>div{padding:var(--pad) 30px}.cells>div+div{border-left:1px solid var(--rule)}
 .cells h3,#challenges .card h3{margin:0 0 12px;font-weight:400;font-size:1.72rem;line-height:1.18;letter-spacing:-.018em;text-wrap:balance}.cells p{margin:0;font-size:1.06rem;line-height:1.5;color:var(--ink2);text-wrap:pretty}.cells p+p{margin-top:14px}
 .cells .photo{padding:30px}.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.cells.board h3{margin-bottom:20px}
 .cells>.stack{padding:0}.stack>div{padding:var(--pad) 30px}.stack>div+div{border-top:1px solid var(--rule)}.cells>.figure{padding:0;display:grid;grid-template-rows:auto 1fr auto;min-height:500px}.stage{position:relative;overflow:hidden}.stage canvas{pointer-events:none;cursor:default;opacity:0;transition:opacity .6s}.stage canvas.on{opacity:1;pointer-events:auto}
@@ -207,7 +207,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 
 /* Back to top: under the right corner of each frame, in the space between sections. Side-by-side sections have it inside the frame */
 .up{position:absolute;right:30px;top:100%;display:inline-flex;align-items:center;gap:6px;padding:14px 0;font:400 .8rem/1.4 var(--sans);color:var(--ink2);text-decoration:none;white-space:nowrap}.up .arrow{width:9px;height:9px}
-.ways section{position:relative;padding-bottom:calc(var(--pad) + 30px)}.ways .up{top:auto;bottom:0}
+.ways section{position:relative;padding-bottom:calc(var(--pad) + 30px)}.ways .up{top:auto;bottom:0}.pair .up{justify-content:flex-start;gap:6px;color:var(--ink2)}
 @media(max-width:700px){.up{right:14px}}
 @media print{.up{display:none}}
 
