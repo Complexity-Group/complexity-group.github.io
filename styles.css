@@ -49,6 +49,11 @@ a:hover{color:var(--new)}a:focus-visible{outline:3px solid var(--focus);outline-
 .intro{padding:0 30px}.intro .eyebrow{margin:0 0 20px;font:700 .75rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .table{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);border:1px solid var(--rule)}
 .table ol{list-style:none;margin:0;padding:0;grid-column:1}
+/* Ten projects show at a time (projects.js sets the height). The list reaches out to the page edge so the row lines are not cut off. */
+.table ol.scroll{overflow-y:auto;position:relative;margin-left:calc(-1*var(--edge));padding-left:var(--edge)}.table ol.scroll li{flex-shrink:0}.table ol.scroll:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.table ol.scroll::-webkit-scrollbar{width:12px}.table ol.scroll::-webkit-scrollbar-track{border-left:1px solid var(--rule)}.table ol.scroll::-webkit-scrollbar-thumb{background:var(--ink2);border:3px solid transparent;background-clip:content-box;border-radius:6px}
+@supports not selector(::-webkit-scrollbar){.table ol.scroll{scrollbar-width:thin;scrollbar-color:var(--ink2) transparent}}
+@media print{.table ol.scroll{max-height:none!important;overflow:visible}}
 .heads,.table li{display:grid;grid-template-columns:100px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);position:relative}
 .heads>*,.table li>*{padding:20px 20px 24px 30px}.heads>*+*,.table li>*+*{border-left:1px solid var(--rule)}
 .heads>*{padding-block:14px;font:500 .75rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
@@ -112,7 +117,6 @@ dl{margin:0}dl>div{display:grid;grid-template-columns:162px minmax(0,1fr);align-
 @media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}.pair>div+div{border-left:0;border-top:1px solid var(--rule)}.head{padding-inline:12px}.left,.pair>div,.cols>*{padding-inline:14px}.card{padding-inline:14px}.related{margin-inline:-14px;padding-inline:14px}.ways3 .card{display:flex;padding:14px 14px var(--pad)}.kind{margin-top:20px}dl>div{grid-template-columns:104px minmax(0,1fr);padding-inline:14px}.big{font-size:1.35rem}.filters span{width:100%;padding-top:10px}.foot .mark{padding:44px 14px 48px}.end{padding-inline:14px}:root{--gap:72px;--open:36px;--pad:26px}}
 @media(max-width:460px){.cols{grid-template-columns:minmax(0,1fr)}.cols>p{grid-column:1}.cols>*+*{border-left:0}.cols>div+div{border-top:1px solid var(--rule)}}
 #findings,#who,#about,#approach,#why,#challenges,#projects,#involved{scroll-margin-top:48px}
-#who{padding-top:var(--gap)}
 @media(max-width:360px){.table li .act{font-size:.75rem}.table li .field{font-size:.75rem}.act::before{margin:0 5px}}
 .table h3 small{display:block;margin-top:6px;font:500 .75rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}.cols address{margin-top:12px;font-style:normal;font-size:1.02rem;line-height:1.45;color:var(--ink2)}
 .ein{white-space:nowrap}
@@ -208,7 +212,7 @@ a.pay{background:var(--new);color:#fff}a.pay:hover{background:var(--ink)}
 @media print{.up{display:none}}
 
 /* Findings near the top of the home page */
-#findings{padding-top:var(--open)}#findings .card h3{margin-top:16px}#findings .say{flex:1;padding-bottom:var(--pad)}.read{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -30px;padding:15px 30px;border-top:1px solid var(--rule);font:600 .82rem/1.3 var(--sans);color:var(--ink);text-decoration:none}@media(max-width:700px){.read{margin-inline:-14px;padding-inline:14px}}
+#findings{padding-top:var(--gap);scroll-margin-top:calc(104px - var(--gap))}#findings .card h3{margin-top:16px}#findings .say{flex:1;padding-bottom:var(--pad)}.read{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -30px;padding:15px 30px;border-top:1px solid var(--rule);font:600 .82rem/1.3 var(--sans);color:var(--ink);text-decoration:none}@media(max-width:700px){.read{margin-inline:-14px;padding-inline:14px}}
 
 /* Folded parts of the home page on phones (more.js) */
 .unfold{display:none}
