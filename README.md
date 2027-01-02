@@ -60,7 +60,7 @@ Copy one `<li>` in the projects list in `index.html`, then change its number, li
 
 Complexity Group. (2026). *Harness Complexity → Accelerate Sustainability* [Interactive visualization]. https://www.complexitygroup.org/
 
-## Acknowledgments
+## Acknowledgements
 
 Complexity Group used Claude (Opus 5.6, Anthropic) to create the current 2.0 version of the webpage.
 
