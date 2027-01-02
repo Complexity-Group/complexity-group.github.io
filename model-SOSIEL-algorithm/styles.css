@@ -164,3 +164,6 @@ html{scroll-padding-top:63px}main [id][id]{scroll-margin-top:0!important}
 @media(max-width:460px){.cgf-cols{grid-template-columns:minmax(0,1fr)}.cgf-cols>p{grid-column:1}.cgf-cols>*+*{border-left:0}.cgf-cols>div+div{border-top:1px solid var(--rule)}}
 @media print{.cgf{display:none}}
 .team .nl{display:block;font:400 1rem/1.4 var(--serif);text-align:center}.team small{display:block;font:400 .78rem/1.5 var(--sans);color:var(--ink3);text-align:center}
+
+/* Long web addresses wrap on narrow phones */
+a[href^="https://doi.org/"]{overflow-wrap:anywhere}
